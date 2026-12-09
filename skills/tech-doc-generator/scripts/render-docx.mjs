@@ -9,6 +9,15 @@ import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, Width
   NumberFormat, LevelFormat, ShadingType, ImageRun } from 'docx';
 import { marked } from 'marked';
 
+// Semua label Indonesia yang dilihat pembaca dokumen.
+const LABEL = {
+  versi: 'Versi', tanggal: 'Tanggal', status: 'Status', disusunOleh: 'Disusun Oleh', diperiksaOleh: 'Diperiksa Oleh',
+  disusunOlehKalimat: 'Disusun oleh', untuk: 'untuk Pengembang dan Pemilik Proyek', versiKepala: 'versi',
+  bab: 'Bab', tabel: 'Tabel', gambar: 'Gambar',
+  riwayat: 'Riwayat Perubahan', daftarIsi: 'Daftar Isi', daftarTabel: 'Daftar Tabel', daftarGambar: 'Daftar Gambar',
+  gayaJudulTabel: 'Judul Tabel', gayaJudulGambar: 'Judul Gambar',
+};
+
 const WAJIB = ['judul', 'nama_aplikasi', 'deskripsi', 'penyusun', 'versi', 'tanggal', 'status'];
 const gagal = (pesan) => { console.error(`galat: ${pesan}`); process.exit(1); };
 
@@ -33,14 +42,14 @@ const ABU = { type: ShadingType.CLEAR, fill: 'D9D9D9', color: 'auto' };
 const sel = (teks, bold) => new TableCell({ shading: bold ? ABU : undefined, children: [new Paragraph({ children: [new TextRun({ text: teks, bold })] })] });
 
 function sampul(fm) {
-  const kolom = [['Versi', fm.versi], ['Tanggal', fm.tanggal], ['Status', fm.status],
-    ['Disusun Oleh', fm.penyusun], ['Diperiksa Oleh', fm.diperiksa_oleh ?? '']];
+  const kolom = [[LABEL.versi, fm.versi], [LABEL.tanggal, fm.tanggal], [LABEL.status, fm.status],
+    [LABEL.disusunOleh, fm.penyusun], [LABEL.diperiksaOleh, fm.diperiksa_oleh ?? '']];
   return [
     tengah(fm.judul, { bold: true, size: 40 }),
     tengah(fm.nama_aplikasi, { bold: true, size: 32 }),
     tengah(fm.deskripsi),
-    tengah(`Disusun oleh ${fm.penyusun}`),
-    tengah('untuk Pengembang dan Pemilik Proyek'),
+    tengah(`${LABEL.disusunOlehKalimat} ${fm.penyusun}`),
+    tengah(LABEL.untuk),
     ...(fm.organisasi ? [tengah(fm.organisasi)] : []),
     new Table({ width: { size: 100, type: WidthType.PERCENTAGE },
       rows: [new TableRow({ children: kolom.map(([k]) => sel(k, true)) }),
@@ -117,7 +126,7 @@ const judul = (style, teks) => new Paragraph({ style, keepNext: style === 'Judul
 
 // Memisahkan bagian `# Riwayat Perubahan` dari isi; tabelnya dipindah ke halaman awal.
 function pisahRiwayat(tokens) {
-  const i = tokens.findIndex((t) => t.type === 'heading' && t.depth === 1 && t.text === 'Riwayat Perubahan');
+  const i = tokens.findIndex((t) => t.type === 'heading' && t.depth === 1 && t.text === LABEL.riwayat);
   if (i < 0) return [[], tokens];
   let j = tokens.findIndex((t, k) => k > i && t.type === 'heading' && t.depth === 1);
   if (j < 0) j = tokens.length;
@@ -127,22 +136,22 @@ function pisahRiwayat(tokens) {
 function isi(tokens) {
   const out = [];
   let awal = true, subSudah = false;
-  let bab = '0', nomor = { Tabel: 0, Gambar: 0 }, tabelTertunda = null;
+  let bab = '0', nomor = { [LABEL.tabel]: 0, [LABEL.gambar]: 0 }, tabelTertunda = null;
   const beri = (jenis, teks) => `${jenis} ${bab}.${++nomor[jenis]} ${teks}`;
   for (const t of tokens) {
     if (t.type === 'heading' && t.depth <= 3) {
       // Bab diambil dari "Bab N ..."; di Lampiran dari huruf Subbab ("## A ...").
-      const m = t.depth === 1 ? t.text.match(/^Bab (\d+)/) : t.depth === 2 && bab.startsWith('L') ? t.text.match(/^(\w+) /) : null;
-      if (t.depth === 1) { bab = m ? m[1] : 'L'; nomor = { Tabel: 0, Gambar: 0 }; }
-      else if (m) { bab = m[1]; nomor = { Tabel: 0, Gambar: 0 }; }
+      const m = t.depth === 1 ? t.text.match(new RegExp(`^${LABEL.bab} (\\d+)`)) : t.depth === 2 && bab.startsWith('L') ? t.text.match(/^(\w+) /) : null;
+      if (t.depth === 1) { bab = m ? m[1] : 'L'; nomor = { [LABEL.tabel]: 0, [LABEL.gambar]: 0 }; }
+      else if (m) { bab = m[1]; nomor = { [LABEL.tabel]: 0, [LABEL.gambar]: 0 }; }
       const pisah = !awal && (t.depth === 1 || (t.depth === 2 && subSudah));
       if (t.depth === 1) subSudah = false; else if (t.depth === 2) subSudah = true;
       awal = false;
       out.push(new Paragraph({ heading: TINGKAT[t.depth - 1], pageBreakBefore: pisah, children: [new TextRun(t.text)] }));
-    } else if (t.type === 'paragraph' && /^Tabel: /.test(t.text)) tabelTertunda = t.text.slice(7);
-    else if (t.type === 'paragraph' && /^Gambar: /.test(t.text)) out.push(judul('JudulGambar', beri('Gambar', t.text.slice(8))));
+    } else if (t.type === 'paragraph' && t.text.startsWith(`${LABEL.tabel}: `)) tabelTertunda = t.text.slice(LABEL.tabel.length + 2);
+    else if (t.type === 'paragraph' && t.text.startsWith(`${LABEL.gambar}: `)) out.push(judul('JudulGambar', beri(LABEL.gambar, t.text.slice(LABEL.gambar.length + 2))));
     else if (t.type === 'table') {
-      if (tabelTertunda !== null) out.push(judul('JudulTabel', beri('Tabel', tabelTertunda)));
+      if (tabelTertunda !== null) out.push(judul('JudulTabel', beri(LABEL.tabel, tabelTertunda)));
       tabelTertunda = null;
       out.push(tabelMd(t));
     } else if (t.type === 'code' && t.lang === 'mermaid') out.push(...mermaid(t.text));
@@ -160,10 +169,10 @@ const halamanAwal = (riwayat) => {
   const bagian = (nama, ...isiBagian) => { const pisah = !pertama; pertama = false;
     return [new Paragraph({ pageBreakBefore: pisah, alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: nama, bold: true, size: 28 })] }), ...isiBagian]; };
   return [
-    ...bagian('Riwayat Perubahan', ...(tabel ? [tabelMd(tabel)] : [])),
-    ...bagian('Daftar Isi', new TableOfContents('Daftar Isi', { hyperlink: true, headingStyleRange: '1-3' })),
-    ...bagian('Daftar Tabel', new TableOfContents('Daftar Tabel', { hyperlink: true, stylesWithLevels: [new StyleLevel('Judul Tabel', 1)] })),
-    ...bagian('Daftar Gambar', new TableOfContents('Daftar Gambar', { hyperlink: true, stylesWithLevels: [new StyleLevel('Judul Gambar', 1)] })),
+    ...bagian(LABEL.riwayat, ...(tabel ? [tabelMd(tabel)] : [])),
+    ...bagian(LABEL.daftarIsi, new TableOfContents(LABEL.daftarIsi, { hyperlink: true, headingStyleRange: '1-3' })),
+    ...bagian(LABEL.daftarTabel, new TableOfContents(LABEL.daftarTabel, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.gayaJudulTabel, 1)] })),
+    ...bagian(LABEL.daftarGambar, new TableOfContents(LABEL.daftarGambar, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.gayaJudulGambar, 1)] })),
   ];
 };
 
@@ -176,7 +185,7 @@ const [fm, badan] = pisahFrontmatter(readFileSync(drafPath, 'utf8'));
 const [riwayat, sisa] = pisahRiwayat(marked.lexer(badan));
 const tingkatDaftar = [0, 1, 2].map((level) => ({ level, text: '%1.', alignment: AlignmentType.LEFT,
   style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } } }));
-const kepala = new Header({ children: [new Paragraph({ children: [new TextRun({ text: `${fm.judul} — versi ${fm.versi}`, size: 18 })] })] });
+const kepala = new Header({ children: [new Paragraph({ children: [new TextRun({ text: `${fm.judul} — ${LABEL.versiKepala} ${fm.versi}`, size: 18 })] })] });
 const kaki = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] });
 const halaman = (formatType) => ({ size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
   ...(formatType ? { pageNumbers: { start: 1, formatType } } : {}) });
@@ -190,7 +199,7 @@ const doc = new Document({
       heading2: { run: { font: 'Arial', size: 26, bold: true, color: '000000' } },
       heading3: { run: { font: 'Arial', size: 22, bold: true, color: '000000' } },
     },
-    paragraphStyles: [gayaJudul('JudulTabel', 'Judul Tabel'), gayaJudul('JudulGambar', 'Judul Gambar')],
+    paragraphStyles: [gayaJudul('JudulTabel', LABEL.gayaJudulTabel), gayaJudul('JudulGambar', LABEL.gayaJudulGambar)],
   },
   numbering: { config: [
     { reference: 'butir', levels: tingkatDaftar.map((l) => ({ ...l, format: LevelFormat.BULLET, text: '•' })) },
