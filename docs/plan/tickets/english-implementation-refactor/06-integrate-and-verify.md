@@ -1,7 +1,8 @@
 # 06 — Integrate and verify
 
 - **Date:** 2026-12-09
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-09 · ss-skills@uncommitted
 - **Blocked by:** 04 English skill and references, 05 Translate project docs
 - **Source:** docs/spec/english-implementation-refactor.md
 

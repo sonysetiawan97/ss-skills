@@ -16,4 +16,4 @@ Every Indonesian label the renderer puts in the docx (cover labels, list titles,
 ## Acceptance criteria
 - [ ] The renderer has one named constant holding all Indonesian output labels; no label literal remains elsewhere in the renderer logic.
 - [ ] The existing test suite passes unchanged.
-- [ ] The text of `document.xml` rendered from `contoh.md` equals the text before the change.
+- [ ] The text of `document.xml` rendered from `example.md` equals the text before the change.
