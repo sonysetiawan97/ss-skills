@@ -1,12 +1,12 @@
 ---
-judul: Dokumen Teknis Backend
-nama_aplikasi: Aplikasi Contoh
-deskripsi: Layanan untuk file contoh, saya tidak dipindai
-penyusun: Budi Santoso
-versi: 1.0
-tanggal: 9 Desember 2026
+title: Dokumen Teknis Backend
+app_name: Aplikasi Contoh
+description: Layanan untuk file contoh, saya tidak dipindai
+author: Budi Santoso
+version: 1.0
+date: 9 Desember 2026
 status: Draf
-diperiksa_oleh:
+reviewed_by:
 ---
 
 # Riwayat Perubahan
@@ -26,7 +26,7 @@ Aplikasi ini mengelola berkas laporan. Berkas disimpan di `file-store` dan fungs
 const file = 'saya';
 ```
 
-Tabel: Daftar Komponen
+table: Daftar Komponen
 
 | Komponen | Fungsi |
 | --- | --- |
@@ -43,6 +43,6 @@ graph TD
   A --> B
 ```
 
-Gambar: Alur Data Utama
+figure: Alur Data Utama
 
 Diagram di atas menunjukkan arah data.

@@ -1,12 +1,12 @@
-# Padanan Istilah
+# Term Equivalents
 
-Empat kelompok istilah untuk Draf Antara. `scripts/cek-draf.mjs` mengurai berkas ini dan tidak menyimpan daftar kata sendiri. Format yang diurai: judul `##` menentukan kelompok, setiap baris tabel setelah baris kepala adalah satu entri.
+Four groups of terms for the Interim Draft. `scripts/check-draft.mjs` parses this file and keeps no word list of its own. Parsed format: a `##` heading selects the group, and every table row after the header row is one entry.
 
-## Wajib diganti dengan padanan
+## Mandatory replacement
 
-Tulis padanan Indonesia. Istilah asing hanya boleh muncul di dalam kode.
+Write the Indonesian equivalent. A foreign term may appear only inside code.
 
-| Kata asing | Padanan |
+| Foreign word | Equivalent |
 | --- | --- |
 | error | galat |
 | file | berkas |
@@ -28,11 +28,11 @@ Tulis padanan Indonesia. Istilah asing hanya boleh muncul di dalam kode.
 | trusted | tepercaya |
 | rate limit | batas permintaan |
 
-## Istilah tetap, ditulis asing dan miring
+## Fixed terms, written foreign and italic
 
-Tulis istilah asing dengan huruf miring. Padanannya tidak dipakai. Istilah *frontmatter* dan *field* juga tetap, tetapi padanannya terlalu umum untuk diperiksa otomatis, jadi tidak tercantum di tabel.
+Write the foreign term in italics. Its equivalent is not used. The terms *frontmatter* and *field* are also fixed, but their equivalents are too common to check automatically, so they are not in the table.
 
-| Padanan yang tidak dipakai | Istilah tetap |
+| Equivalent not used | Fixed term |
 | --- | --- |
 | tumpukan teknologi | tech stack |
 | penerapan | deployment |
@@ -57,11 +57,11 @@ Tulis istilah asing dengan huruf miring. Padanannya tidak dipakai. Istilah *fron
 | tembolok | cache |
 | peladen | server |
 
-## Diserap, ditulis tegak
+## Absorbed, written upright
 
-Tidak dimiringkan dan tidak diperiksa.
+Not italicized and not checked.
 
-| Istilah |
+| Term |
 | --- |
 | API |
 | ERD |
@@ -81,11 +81,11 @@ Tidak dimiringkan dan tidak diperiksa.
 | migrasi |
 | indeks |
 
-## Tidak baku dan bentuk bakunya
+## Non-standard and its standard form
 
-"dimana" sebagai kata penghubung diganti "tempat" atau "yang". Kata tanya "di mana" ditulis terpisah.
+"dimana" as a conjunction is replaced by "tempat" or "yang". The question word "di mana" is written as two words.
 
-| Tidak baku | Baku |
+| Non-standard | Standard |
 | --- | --- |
 | aktifitas | aktivitas |
 | analisa | analisis |

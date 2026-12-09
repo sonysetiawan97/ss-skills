@@ -1,7 +1,8 @@
 # 03 — English draft checker
 
 - **Date:** 2026-12-09
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-09 · ss-skills@uncommitted
 - **Blocked by:** None — can start immediately (sequenced after 02 so the `table:` and `figure:` markers are consistent)
 - **Source:** docs/spec/english-implementation-refactor.md
 

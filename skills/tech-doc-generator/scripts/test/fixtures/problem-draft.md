@@ -1,6 +1,6 @@
 ---
-judul: Dokumen Teknis Backend
-penyusun: Budi Santoso
+title: Dokumen Teknis Backend
+author: Budi Santoso
 ---
 
 # Bab 1 Pendahuluan
@@ -21,7 +21,7 @@ Ada resiko yang perlu dipahami oleh tim teknis sebelum aplikasi dijalankan pada 
 
 ## 1.2 Struktur Data
 
-Tabel: Daftar Struktur
+table: Daftar Struktur
 
 | Nama | Tipe |
 | --- | --- |
