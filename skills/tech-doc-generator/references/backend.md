@@ -1,22 +1,22 @@
-# Templat Backend dan Panduan Sumber Data
+# Backend Template and Data Source Guide
 
-Berkas ini dimuat untuk repo backend. Judul dan urutan di bawah ditulis persis di Draf Antara.
+This file is loaded for a backend repository. The Chapter and Section titles below stay Indonesian and are written exactly as shown in the Interim Draft.
 
-## Templat Backend
+## Backend Template
 
-Dokumen memuat, berurutan, bagian berikut. Dokumen tidak memuat Penutup.
+The document contains these parts in order. It has no closing chapter ("Penutup").
 
-| Bagian | Isi |
+| Part | Content |
 |---|---|
-| Halaman awal | Sampul, Riwayat Perubahan, Daftar Isi, Daftar Tabel, Daftar Gambar. Hanya Riwayat Perubahan yang ditulis di draf; perender membuat sisanya. |
+| Front matter | Cover, Riwayat Perubahan, Daftar Isi, Daftar Tabel, Daftar Gambar. Only Riwayat Perubahan is written in the draft; the renderer builds the rest. |
 | Bab 1 Pendahuluan | 1.1 Latar Belakang, 1.2 Ruang Lingkup |
-| Bab 2 Arsitektur Sistem | 2.1 Diagram Arsitektur (diagram), 2.2 Tech Stack (tabel), 2.3 Aliran Data |
+| Bab 2 Arsitektur Sistem | 2.1 Diagram Arsitektur (diagram), 2.2 Tech Stack (table), 2.3 Aliran Data |
 | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi |
 | Bab 4 Keamanan | 4.1 Autentikasi dan Otorisasi, 4.2 Enkripsi Data |
 | Bab 5 Deployment dan Monitoring | 5.1 Lingkungan, 5.2 Logging |
 | Lampiran | A Rujukan Berkas yang Dibaca, B Istilah Penting, C Ketidaksesuaian Dokumentasi dan Batasan, D Kode dan Kueri Panjang |
 
-Bentuk judul di draf:
+Title form in the draft:
 
 ```
 # Bab 2 Arsitektur Sistem
@@ -25,48 +25,48 @@ Bentuk judul di draf:
 ## A Rujukan Berkas yang Dibaca
 ```
 
-1.1 Latar Belakang dan 1.2 Ruang Lingkup dicari berurutan di `README`, `docs/prd.md`, `docs/adr/`, dan `GLOSSARY.md` repo.
+Look for 1.1 Latar Belakang and 1.2 Ruang Lingkup in this order: the repo's `README`, `docs/prd.md`, `docs/adr/`, and `GLOSSARY.md`.
 
-## Penempatan isi
+## Content placement
 
-- Alur bisnis, aturan status, dan *cache* di 2.3 Aliran Data.
-- Port, variabel lingkungan, dan Docker di 5.1 Lingkungan.
-- Metrik dan *health* di 5.2 Logging.
+- Business flow, status rules, and cache go in 2.3 Aliran Data.
+- Ports, environment variables, and Docker go in 5.1 Lingkungan.
+- Metrics and health checks go in 5.2 Logging.
 
-## Subbab tambahan dan Subbab yang tidak berlaku
+## Extra Sections and Sections that do not apply
 
-- Subbab tambahan boleh ditambah di akhir sebuah Bab bila isi tidak muat di Subbab tetap, misalnya rantai *middleware*, CORS, dan batas permintaan di Bab 4. Nomori sesudah Subbab tetap dan sebut di laporan akhir.
-- Subbab yang tidak berlaku tetap ditulis. Satu paragraf menyatakan hal itu tidak ada beserta buktinya dari kode, misalnya "semua endpoint publik; tidak ada *middleware* autentikasi di `router.go`".
+- An extra Section may be added at the end of a Chapter when the content does not fit a fixed Section, for example the middleware chain, CORS, and rate limits in Bab 4. Number it after the fixed Sections and name it in the final report.
+- A Section that does not apply is still written. One paragraph states that the thing does not exist, with evidence from the code, for example "semua endpoint publik; tidak ada *middleware* autentikasi di `router.go`".
 
-## Aturan ERD
+## ERD rules
 
-- Tulis ERD sebagai blok `mermaid` (`erDiagram`) di 3.1, diikuti baris `Gambar: <judul>`.
-- Muat tabel milik layanan (dari migrasi) dan tabel yang dibaca layanan.
-- Muat hanya kolom yang dipakai kode.
-- Susun dari migrasi dan kueri di kode. Jangan mengakses basis data kecuali Penyusun memberi aksesnya.
-- ERD lebih dari sekitar 15 tabel dipecah per kelompok, masing-masing satu gambar.
+- Write the ERD as a `mermaid` block (`erDiagram`) in 3.1, followed by a `figure: <title>` line.
+- Include the tables the service owns (from migrations) and the tables it reads.
+- Include only the columns the code uses.
+- Build it from migrations and queries in the code. Do not access the database unless the Author gives access.
+- Split an ERD of more than about 15 tables into groups, one figure each.
 
-## Urutan pencarian Sumber Data yang umum
+## Common Data Source search order
 
-1. `README`, `docs/`, `GLOSSARY.md`, ADR, PRD.
-2. Titik masuk aplikasi dan perakitan dependensi.
-3. Definisi rute dan *handler*.
-4. Migrasi dan skema basis data; kueri di lapisan repositori.
-5. *Middleware*, autentikasi, dan CORS.
-6. Konfigurasi: `.env.example`, berkas config, `Dockerfile`, `docker-compose.yml`, CI. Tulis nama variabel saja, jangan nilainya. Jangan menyalin isi `.env`.
-7. Logging, metrik, dan *health check*.
-8. Klien layanan luar (HTTP, antrean, penyimpanan) untuk 3.3 Integrasi.
+1. `README`, `docs/`, `GLOSSARY.md`, ADRs, PRD.
+2. Application entry point and dependency wiring.
+3. Route and handler definitions.
+4. Migrations and database schema; queries in the repository layer.
+5. Middleware, authentication, and CORS.
+6. Configuration: `.env.example`, config files, `Dockerfile`, `docker-compose.yml`, CI. Write variable names only, never values. Never copy `.env` contents.
+7. Logging, metrics, and health checks.
+8. Clients of external services (HTTP, queue, storage) for 3.3 Integrasi.
 
-## Petunjuk per ekosistem
+## Per-ecosystem hints
 
-| Ekosistem | Titik masuk | *Router* | Migrasi | *Middleware* | Konfigurasi |
+| Ecosystem | Entry point | Router | Migrations | Middleware | Configuration |
 |---|---|---|---|---|---|
 | Go | `cmd/*/main.go`, `main.go` | `router.go`, paket `interfaces/`, `handler/`, `http/` (Gin, Echo, Fiber, chi) | `migrations/`, `db/migrate/` | paket `middleware/`, panggilan `Use(` | `config/`, `internal/config/`, `.env.example` |
 | Node/TypeScript | `src/main.ts`, `src/index.ts`, `server.js`, `app.js`; `main` di `package.json` | `routes/`, `*.controller.ts` (NestJS), `app.use(` | `migrations/`, `prisma/migrations/`, `drizzle/`, `knex` | `middleware/`, `*.guard.ts`, `*.interceptor.ts`, `app.use(` | `.env.example`, `config/`, `src/config/` |
 | Python | `main.py`, `app.py`, `manage.py`, `wsgi.py`, `asgi.py` | `urls.py` (Django), `routers/` dan `@app.get` (FastAPI), `@app.route` (Flask) | `migrations/` (Django), `alembic/versions/` | `MIDDLEWARE` di `settings.py`, `add_middleware`, `before_request` | `settings.py`, `config.py`, `.env.example`, `pyproject.toml` |
-| Java/Kotlin | kelas `@SpringBootApplication`, `Application.kt` | `@RestController`, `@RequestMapping`, `routing {}` (Ktor) | `src/main/resources/db/migration/` (Flyway), `changelog` (Liquibase) | `Filter`, `OncePerRequestFilter`, `HandlerInterceptor`, `SecurityFilterChain` | `application.yml`, `application.properties` |
+| Java/Kotlin | `@SpringBootApplication` class, `Application.kt` | `@RestController`, `@RequestMapping`, `routing {}` (Ktor) | `src/main/resources/db/migration/` (Flyway), `changelog` (Liquibase) | `Filter`, `OncePerRequestFilter`, `HandlerInterceptor`, `SecurityFilterChain` | `application.yml`, `application.properties` |
 | PHP | `public/index.php`, `artisan`, `bootstrap/` | `routes/web.php`, `routes/api.php` (Laravel), `config/routes.php` (Symfony) | `database/migrations/`, `migrations/` | `app/Http/Middleware/`, `Kernel.php`, `bootstrap/app.php` | `.env.example`, `config/*.php` |
 | Ruby | `config.ru`, `config/application.rb`, `bin/rails` | `config/routes.rb`, `app/controllers/` | `db/migrate/`, `db/schema.rb` | `config/application.rb` (`config.middleware`), `before_action`, `Rack::` | `config/*.yml`, `config/environments/`, `.env.example` |
 | .NET | `Program.cs`, `Startup.cs` | `Controllers/`, `MapGet(`/`MapControllers(`, `[Route]` | `Migrations/` (EF Core) | `app.Use`, `UseAuthentication`, `Middleware/` | `appsettings.json`, `appsettings.*.json`, `launchSettings.json` |
 
-Ekosistem di luar tabel: cari titik masuk dari `Dockerfile`, `Makefile`, atau skrip *start*. Cari rute dengan pola `route`, `router`, `handler`, `controller`. Cari migrasi di folder bernama `migrat*`, `schema*`, atau `db`. Cari konfigurasi di `.env.example`, `config*`, dan berkas `*.yml`. Catat ekosistem itu di laporan akhir sebagai tidak dikenal.
+Ecosystem not in the table: find the entry point from `Dockerfile`, `Makefile`, or start scripts. Find routes with the patterns `route`, `router`, `handler`, `controller`. Find migrations in directories named `migrat*`, `schema*`, or `db`. Find configuration in `.env.example`, `config*`, and `*.yml` files. Record that ecosystem in the final report as unrecognized.
