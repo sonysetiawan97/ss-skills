@@ -150,7 +150,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 47. Conversation with the Author (Initial Summary, Review Gate, final report) follows the user's language. The Interim Draft and docx are always Indonesian Standard Register.
 48. In `references/term-equivalents.md`, section headings, column names, and explanations are English; the Indonesian word entries are unchanged. `check-draft.mjs` parses the English headings.
 49. There is no compatibility layer for old drafts. `check-draft.mjs` rejects old Indonesian frontmatter keys with a message naming the English replacement. The re-composition step in `SKILL.md` tells the agent to migrate the keys once.
-50. Behavior does not change. The refactor is verified by the test suite run before and after, and by comparing the text of `document.xml` from a docx rendered from `contoh.md` before and after.
+50. Behavior does not change. The refactor is verified by the test suite run before and after, and by comparing the text of `document.xml` from a docx rendered from `example.md` before and after.
 
 ## Acceptance Criteria
 
@@ -173,7 +173,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 17. After the skill runs, `git status` in the skill repository shows no change to `scripts/` other than the ignored `node_modules`.
 18. After the refactor, no file outside `acuan/` and the Indonesian output (draft content, docx, label constant, word entries in `term-equivalents.md`) contains Indonesian prose or identifiers.
 19. A draft with the old key `judul:` makes `check-draft.mjs` exit 1 with a finding that names `title`.
-20. The text of `document.xml` from `contoh.md` rendered after the refactor equals the text rendered before it, except for the English-named keys in the input.
+20. The text of `document.xml` from `example.md` rendered after the refactor equals the text rendered before it, except for the English-named keys in the input.
 21. The test suite passes before and after the refactor.
 
 ## Constraints / Assumptions

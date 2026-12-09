@@ -11,7 +11,7 @@ const dir = mkdtempSync(join(tmpdir(), 'render-'));
 
 function render(fixture, env = {}) {
   const out = join(dir, `${fixture}.docx`);
-  const sub = mkdtempSync(join(dir, 'f-')); // salinan agar img/ tidak mengotori fixture
+  const sub = mkdtempSync(join(dir, 'f-')); // copy so img/ does not pollute the fixture
   copyFileSync(fx(fixture), join(sub, fixture));
   const r = spawnSync('node', [script, join(sub, fixture), out], { encoding: 'utf8', env: { ...process.env, ...env } });
   r.sub = sub;
@@ -20,50 +20,62 @@ function render(fixture, env = {}) {
 const xml = (out) => spawnSync('unzip', ['-p', out, 'word/document.xml'], { encoding: 'utf8' }).stdout;
 const text = (x) => x.replace(/<[^>]+>/g, '|');
 
-test('sampul memuat identitas dan tabel versi', () => {
-  const r = render('contoh.md');
+test('cover holds identity and the version table', () => {
+  const r = render('example.md');
   assert.equal(r.status, 0, r.stderr);
   const t = text(xml(r.out));
   for (const s of ['Dokumen Teknis Backend', 'Aplikasi Contoh', 'Layanan contoh untuk pengujian perender',
     'Disusun oleh Budi Santoso', 'untuk Pengembang dan Pemilik Proyek', 'PT Contoh Nusantara',
     'Versi', 'Tanggal', 'Status', 'Disusun Oleh', 'Diperiksa Oleh', '1.0', '9 Desember 2026', 'Draf'])
-    assert.ok(t.includes(s), `hilang: ${s}`);
+    assert.ok(t.includes(s), `missing: ${s}`);
 });
 
-test('judul 1-3 dan paragraf tampil persis', () => {
-  const x = xml(render('contoh.md').out);
+test('draft with an old Indonesian key fails naming the English key it lacks', () => {
+  const r = render('old-keys.md');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /missing frontmatter keys: .*title/);
+});
+
+test('missing required key fails with the English key name on stderr', () => {
+  const r = render('no-author.md');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /missing frontmatter keys: author/);
+});
+
+test('headings 1-3 and paragraphs appear verbatim', () => {
+  const x = xml(render('example.md').out);
   for (const s of ['Bab 1 Pendahuluan', '1.1 Latar Belakang', '1.1.1 Rincian',
     'Aplikasi ini dibuat untuk keperluan pengujian.'])
-    assert.ok(text(x).includes(`|${s}|`), `hilang: ${s}`);
+    assert.ok(text(x).includes(`|${s}|`), `missing: ${s}`);
   for (const h of ['Heading1', 'Heading2', 'Heading3']) assert.ok(x.includes(`w:val="${h}"`));
 });
 
-test('organisasi opsional, diperiksa_oleh kosong jadi sel kosong', () => {
-  const t = text(xml(render('tanpa-organisasi.md').out));
+test('organization is optional, empty reviewed_by gives an empty cell', () => {
+  const t = text(xml(render('no-organization.md').out));
   assert.ok(!t.includes('PT Contoh Nusantara'));
   assert.ok(t.includes('Diperiksa Oleh'));
 });
 
-test('frontmatter hilang atau kunci wajib hilang gagal dengan nama kunci', () => {
-  const a = render('tanpa-penyusun.md');
+test('missing frontmatter or a missing required key fails naming the key', () => {
+  const a = render('no-author.md');
   assert.notEqual(a.status, 0);
-  assert.match(a.stderr, /penyusun/);
-  const b = render('tanpa-frontmatter.md');
+  assert.match(a.stderr, /author/);
+  const b = render('no-frontmatter.md');
   assert.notEqual(b.status, 0);
   assert.match(b.stderr, /frontmatter/i);
 });
 
-test('judul tabel/gambar bernomor per Bab, urutan benar, tiga field TOC', () => {
-  const r = render('judul-daftar.md');
+test('table/figure captions numbered per chapter, in order, three TOC fields', () => {
+  const r = render('captions-lists.md');
   assert.equal(r.status, 0, r.stderr);
   const x = xml(r.out);
   const t = text(x);
-  const pos = (s) => { const i = t.indexOf(`|${s}|`); assert.ok(i >= 0, `hilang: ${s}`); return i; };
-  assert.ok(pos('Tabel 2.1 Tech Stack') < pos('Node'), 'judul tabel sebelum tabel');
+  const pos = (s) => { const i = t.indexOf(`|${s}|`); assert.ok(i >= 0, `missing: ${s}`); return i; };
+  assert.ok(pos('Tabel 2.1 Tech Stack') < pos('Node'), 'table caption before table');
   assert.ok(pos('Gambar 2.1 Arsitektur') > pos('Tabel 2.1 Tech Stack'));
   assert.ok(pos('Tabel 3.1 Entitas') < pos('Tabel 3.2 Kolom'));
   assert.ok(pos('Tabel A.1 Berkas') > pos('Tabel 3.2 Kolom'));
-  assert.ok(x.includes('w:val="JudulTabel"') && x.includes('w:val="JudulGambar"'));
+  assert.ok(x.includes('w:val="TableCaption"') && x.includes('w:val="FigureCaption"'));
   assert.equal((x.match(/w:instrText[^>]*>[^<]*TOC /g) || []).length, 3);
   assert.match(x, /TOC [^<]*\\o &quot;1-3&quot;/);
   assert.match(x, /TOC [^<]*\\t &quot;Judul Tabel,1&quot;/);
@@ -72,40 +84,40 @@ test('judul tabel/gambar bernomor per Bab, urutan benar, tiga field TOC', () => 
   assert.match(settings, /<w:updateFields\/>/);
 });
 
-test('Riwayat Perubahan dan tabel sampul tanpa judul tabel dan tidak bergaya Judul Tabel', () => {
-  const x = xml(render('judul-daftar.md').out);
+test('history and cover tables have no caption and no table-caption style', () => {
+  const x = xml(render('captions-lists.md').out);
   const t = text(x);
   assert.ok(t.includes('|Versi awal|'));
   assert.ok(!/Tabel \d+\.\d+ (Versi|Riwayat)/.test(t));
-  // 3 judul tabel bernomor + 1 lampiran = 4 paragraf bergaya, sampul/riwayat tidak menambah
-  assert.equal((x.match(/w:val="JudulTabel"/g) || []).length, 4);
+  // 3 numbered table captions + 1 appendix = 4 styled paragraphs; cover/history add none
+  assert.equal((x.match(/w:val="TableCaption"/g) || []).length, 4);
   assert.ok(t.indexOf('|Versi awal|') < t.indexOf('|Bab 2 Arsitektur Sistem|'));
 });
 
-// Memecah document.xml menjadi paragraf bertanda pemisah halaman; tiap paragraf diberi teksnya.
-const paragraf = (x) => (x.match(/<w:p[ >][\s\S]*?<\/w:p>/g) || []).map((p) => ({ teks: p.replace(/<[^>]+>/g, ''), p }));
-const pecah = (x) => paragraf(x).filter((q) => q.teks);
-const berkas = (out, f) => spawnSync('unzip', ['-p', out, f], { encoding: 'utf8' }).stdout;
+// Splits document.xml into paragraphs, each with its plain text.
+const paragraphs = (x) => (x.match(/<w:p[ >][\s\S]*?<\/w:p>/g) || []).map((p) => ({ text: p.replace(/<[^>]+>/g, ''), p }));
+const nonEmpty = (x) => paragraphs(x).filter((q) => q.text);
+const file = (out, f) => spawnSync('unzip', ['-p', out, f], { encoding: 'utf8' }).stdout;
 
-test('pemisah halaman: Bab dan Subbab baru, Subbab pertama menyambung Bab', () => {
-  const x = xml(render('tata-letak.md').out);
-  const pisah = (judul) => { const q = paragraf(x).find((r) => r.teks === judul); assert.ok(q, judul); return q.p.includes('<w:pageBreakBefore'); };
-  assert.equal(pisah('2.1 Satu'), false);
-  assert.equal(pisah('2.2 Dua'), true);
-  assert.equal(pisah('Bab 3 Rancangan'), true);
-  assert.equal(pisah('3.1 Data'), false);
-  assert.equal(pisah('Lampiran'), true);
-  assert.equal(pisah('A Rujukan'), false);
-  assert.equal(pisah('B Lain'), true);
-  for (const n of ['Daftar Isi', 'Daftar Tabel', 'Daftar Gambar']) assert.equal(pisah(n), true, n);
+test('page breaks: new chapter and new section, first section continues the chapter', () => {
+  const x = xml(render('layout.md').out);
+  const breaksBefore = (title) => { const q = paragraphs(x).find((r) => r.text === title); assert.ok(q, title); return q.p.includes('<w:pageBreakBefore'); };
+  assert.equal(breaksBefore('2.1 Satu'), false);
+  assert.equal(breaksBefore('2.2 Dua'), true);
+  assert.equal(breaksBefore('Bab 3 Rancangan'), true);
+  assert.equal(breaksBefore('3.1 Data'), false);
+  assert.equal(breaksBefore('Lampiran'), true);
+  assert.equal(breaksBefore('A Rujukan'), false);
+  assert.equal(breaksBefore('B Lain'), true);
+  for (const n of ['Daftar Isi', 'Daftar Tabel', 'Daftar Gambar']) assert.equal(breaksBefore(n), true, n);
 });
 
-test('bagian: sampul tanpa kaki, awal Romawi kecil, isi Arab mulai 1, kepala memuat judul dan versi', () => {
-  const r = render('tata-letak.md');
+test('sections: cover without footer, front pages lower-roman, body decimal from 1, header holds title and version', () => {
+  const r = render('layout.md');
   const x = xml(r.out);
   const sects = x.match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g);
   assert.equal(sects.length, 3);
-  assert.ok(!/footerReference|headerReference/.test(sects[0]), 'sampul tanpa kepala/kaki');
+  assert.ok(!/footerReference|headerReference/.test(sects[0]), 'cover has no header/footer');
   assert.match(sects[1], /<w:pgNumType[^>]*w:fmt="lowerRoman"/);
   assert.match(sects[2], /<w:pgNumType[^>]*w:fmt="decimal"[^>]*w:start="1"|<w:pgNumType[^>]*w:start="1"[^>]*w:fmt="decimal"/);
   for (const s of sects.slice(1)) {
@@ -114,15 +126,15 @@ test('bagian: sampul tanpa kaki, awal Romawi kecil, isi Arab mulai 1, kepala mem
     assert.match(s, /<w:pgSz[^>]*w:w="11906"[^>]*w:h="16838"/);
     assert.match(s, /<w:pgMar[^>]*w:top="1440"[^>]*w:right="1440"[^>]*w:bottom="1440"[^>]*w:left="1440"/);
   }
-  const rels = berkas(r.out, 'word/_rels/document.xml.rels');
-  const kepala = [...rels.matchAll(/Target="(header\d+\.xml)"/g)].map((m) => berkas(r.out, `word/${m[1]}`).replace(/<[^>]+>/g, ''));
-  assert.ok(kepala.length >= 2 && kepala.every((k) => k.includes('Dokumen Teknis Backend') && k.includes('2.5')), kepala.join('|'));
-  assert.match([...rels.matchAll(/Target="(footer\d+\.xml)"/g)].map((m) => berkas(r.out, `word/${m[1]}`)).join(''), /PAGE/);
+  const rels = file(r.out, 'word/_rels/document.xml.rels');
+  const headers = [...rels.matchAll(/Target="(header\d+\.xml)"/g)].map((m) => file(r.out, `word/${m[1]}`).replace(/<[^>]+>/g, ''));
+  assert.ok(headers.length >= 2 && headers.every((k) => k.includes('Dokumen Teknis Backend') && k.includes('2.5')), headers.join('|'));
+  assert.match([...rels.matchAll(/Target="(footer\d+\.xml)"/g)].map((m) => file(r.out, `word/${m[1]}`)).join(''), /PAGE/);
 });
 
-test('gaya: Arial 11, spasi 1,15, judul 16/13 tebal, kode Consolas 9 abu, kepala tabel abu', () => {
-  const r = render('tata-letak.md');
-  const s = berkas(r.out, 'word/styles.xml');
+test('styles: Arial 11, spacing 1.15, headings 16/13 bold, code Consolas 9 grey, table header grey', () => {
+  const r = render('layout.md');
+  const s = file(r.out, 'word/styles.xml');
   assert.match(s, /<w:rFonts w:ascii="Arial"[^>]*\/><w:sz w:val="22"\/>/);
   assert.match(s, /w:line="276"/);
   assert.match(s, /w:styleId="Heading1"[\s\S]*?<w:b\/>[\s\S]*?<w:sz w:val="32"\/>/);
@@ -130,57 +142,57 @@ test('gaya: Arial 11, spasi 1,15, judul 16/13 tebal, kode Consolas 9 abu, kepala
   const x = xml(r.out);
   assert.match(x, /Consolas[\s\S]*?<w:sz w:val="18"\/>/);
   assert.match(x, /<w:shd [^>]*w:fill="D9D9D9"/);
-  const kode = paragraf(x).find((q) => q.teks === 'const a = 1;');
-  assert.match(kode.p, /<w:shd [^>]*w:fill="D9D9D9"/);
-  const kepalaTabel = paragraf(x).find((q) => q.teks === 'Perubahan');
-  assert.ok(kepalaTabel);
+  const codePara = paragraphs(x).find((q) => q.text === 'const a = 1;');
+  assert.match(codePara.p, /<w:shd [^>]*w:fill="D9D9D9"/);
+  const tableHeader = paragraphs(x).find((q) => q.text === 'Perubahan');
+  assert.ok(tableHeader);
   assert.match(x, /<w:tcPr>(?:(?!<\/w:tcPr>)[\s\S])*w:fill="D9D9D9"(?:(?!<\/w:tcPr>)[\s\S])*<\/w:tcPr><w:p>(?:(?!<\/w:p>)[\s\S])*Versi/);
 });
 
-test('daftar butir, daftar bernomor, tebal, miring, kode sebaris', () => {
-  const r = render('tata-letak.md');
+test('bullet list, numbered list, bold, italic, inline code', () => {
+  const r = render('layout.md');
   const x = xml(r.out);
-  const p = (teks) => pecah(x).find((q) => q.teks.startsWith(teks)).p;
+  const p = (prefix) => nonEmpty(x).find((q) => q.text.startsWith(prefix)).p;
   assert.match(p('butir satu'), /<w:numPr>/);
   assert.match(p('nomor dua'), /<w:numPr>/);
-  const n = berkas(r.out, 'word/numbering.xml');
+  const n = file(r.out, 'word/numbering.xml');
   assert.match(n, /w:numFmt w:val="bullet"/);
   assert.match(n, /w:numFmt w:val="decimal"/);
   const par = p('Teks tebal');
   assert.match(par, /<w:b\/>[\s\S]*?<w:t[^>]*>tebal</);
   assert.match(par, /<w:i\/>[\s\S]*?<w:t[^>]*>miring</);
   assert.match(par, /Consolas[\s\S]*?<w:t[^>]*>kode</);
-  assert.ok(par.includes('&amp; lain') && !par.includes('amp;amp'), 'entitas HTML tidak bocor');
+  assert.ok(par.includes('&amp; lain') && !par.includes('amp;amp'), 'HTML entities do not leak');
 });
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-const ada = existsSync(process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+const hasChrome = existsSync(process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
-test('mermaid: Chrome tidak ada, exit 0, blok jadi kode, stderr menyebut diagram', () => {
-  const r = render('judul-daftar.md', { CHROME_PATH: '/tidak/ada/chrome' });
+test('mermaid: no Chrome, exit 0, block becomes code, stderr names the diagram', () => {
+  const r = render('captions-lists.md', { CHROME_PATH: '/no/such/chrome' });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /peringatan: diagram Mermaid ke-1 \("graph TD; A-->B"\)/);
+  assert.match(r.stderr, /warning: Mermaid diagram 1 \("graph TD; A-->B"\)/);
   const x = xml(r.out);
   assert.ok(text(x).includes('|graph TD; A--&gt;B|'));
   assert.ok(!x.includes('<w:drawing>'));
   assert.ok(text(x).includes('|Gambar 2.1 Arsitektur|'));
 });
 
-test('mermaid: PNG di img/, gambar di docx, judul di bawahnya, masuk gaya Judul Gambar', { skip: !ada && 'Chrome tidak tersedia' }, () => {
-  const r = render('judul-daftar.md');
+test('mermaid: PNG in img/, image in docx, caption below it, in the figure-caption style', { skip: !hasChrome && 'Chrome not available' }, () => {
+  const r = render('captions-lists.md');
   assert.equal(r.status, 0, r.stderr);
   assert.ok(readdirSync(join(r.sub, 'img')).includes('mermaid-1.png'));
   const x = xml(r.out);
   assert.ok(x.includes('<w:drawing>'));
   assert.ok(x.indexOf('<w:drawing>') < x.lastIndexOf('Gambar 2.1 Arsitektur'));
-  assert.match(x, /w:val="JudulGambar"[\s\S]*?Gambar 2\.1 Arsitektur/);
+  assert.match(x, /w:val="FigureCaption"[\s\S]*?Gambar 2\.1 Arsitektur/);
 });
 
-test('gambar markdown path relatif disisipkan dengan judul dari baris Gambar:', () => {
+test('markdown image with relative path is inserted with the caption from the figure: line', () => {
   const sub = mkdtempSync(join(dir, 'g-'));
   mkdirSync(join(sub, 'img'));
   writeFileSync(join(sub, 'img/a.png'), PNG);
-  const src = readFileSync(fx('judul-daftar.md'), 'utf8').replace(/```mermaid[\s\S]*?```/, '![alt](img/a.png)');
+  const src = readFileSync(fx('captions-lists.md'), 'utf8').replace(/```mermaid[\s\S]*?```/, '![alt](img/a.png)');
   writeFileSync(join(sub, 'd.md'), src);
   const out = join(sub, 'd.docx');
   const r = spawnSync('node', [script, join(sub, 'd.md'), out], { encoding: 'utf8' });

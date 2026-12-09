@@ -1,10 +1,10 @@
 ---
-judul: Dokumen Teknis Backend
-nama_aplikasi: Aplikasi Contoh
-deskripsi: Layanan contoh untuk pengujian perender
-penyusun: Budi Santoso
-versi: 1.0
-tanggal: 9 Desember 2026
+title: Dokumen Teknis Backend
+app_name: Aplikasi Contoh
+description: Layanan contoh untuk pengujian perender
+author: Budi Santoso
+version: 1.0
+date: 9 Desember 2026
 status: Draf
 ---
 
@@ -20,7 +20,7 @@ status: Draf
 
 Paragraf pengantar.
 
-Tabel: Tech Stack
+table: Tech Stack
 
 | Komponen | Versi |
 | --- | --- |
@@ -30,7 +30,7 @@ Tabel: Tech Stack
 graph TD; A-->B
 ```
 
-Gambar: Arsitektur
+figure: Arsitektur
 
 # Bab 3 Rancangan
 
@@ -38,13 +38,13 @@ Gambar: Arsitektur
 
 Paragraf pengantar.
 
-Tabel: Entitas
+table: Entitas
 
 | Nama | Tipe |
 | --- | --- |
 | id | integer |
 
-Tabel: Kolom
+table: Kolom
 
 | Nama | Tipe |
 | --- | --- |
@@ -54,7 +54,7 @@ Tabel: Kolom
 
 ## A Rujukan
 
-Tabel: Berkas
+table: Berkas
 
 | Berkas | Isi |
 | --- | --- |

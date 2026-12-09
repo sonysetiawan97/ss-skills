@@ -29,7 +29,7 @@ Move everything that is instruction or implementation to English, and keep Indon
 13. As an Author re-composing an old draft, I want the skill to migrate old keys to English once, so that I do not edit frontmatter by hand.
 14. As a maintainer, I want no compatibility layer for old drafts, so that the renderer and checker read only one syntax.
 15. As a maintainer, I want the existing test suite to pass before and after, so that I know behavior did not change.
-16. As a maintainer, I want the text of `document.xml` rendered from `contoh.md` compared before and after, so that rendering regressions are caught even where tests do not look.
+16. As a maintainer, I want the text of `document.xml` rendered from `example.md` compared before and after, so that rendering regressions are caught even where tests do not look.
 17. As a maintainer, I want the refactor split into one commit per step, so that each step can be reviewed and reverted on its own.
 18. As a maintainer, I want the decision recorded in ADR 0002 and the glossary, so that a fresh session understands why the split exists.
 
@@ -44,12 +44,12 @@ Move everything that is instruction or implementation to English, and keep Indon
 - **Old drafts (R49).** The checker rejects old Indonesian frontmatter keys and names the English replacement. The renderer reads only English keys. The re-composition step in `SKILL.md` migrates keys once. No compatibility layer.
 - **Behavior (R50).** No functional change. CLI messages of the scripts become English; the Indonesian words they quote (for example a flagged word and its replacement) stay Indonesian.
 - **Order of execution.** On a new branch cut from `main`:
-  1. Run the test suite as a baseline and render `contoh.md` to a docx; keep the docx text for comparison.
+  1. Run the test suite as a baseline and render `example.md` to a docx; keep the docx text for comparison.
   2. `GLOSSARY.md` and ADR 0002 (already written and committed on `dev`).
   3. `scripts/` and tests; tests green.
   4. `references/` and `SKILL.md`.
   5. `docs/` (PRD already translated; spec, plan, ADR 0001).
-  6. Render `contoh.md` again and compare the text of `document.xml` with the baseline.
+  6. Render `example.md` again and compare the text of `document.xml` with the baseline.
 
   One commit per step 2-5.
 - **Comparison method.** Compare the text of `word/document.xml` (unzipped), not the docx bytes, because the timestamp makes bytes differ.
@@ -59,7 +59,7 @@ Move everything that is instruction or implementation to English, and keep Indon
 - A good test here checks external behavior only: exit code and output of the CLI, and the text and styles inside the rendered `document.xml`. It does not inspect internals such as the label constant.
 - **Seam 1: the CLI of `check-draft.mjs`.** Tests run the script on a fixture and check exit code and stdout lines (`line: problem: suggestion`). This seam already exists. New tests: an old key such as `judul:` makes the script exit 1 with a finding that names `title`; English section headings in the term-equivalents reference are read by the checker.
 - **Seam 2: the CLI of `render-docx.mjs`.** Tests run the script on a fixture and inspect `word/document.xml`. This seam already exists. New tests: frontmatter with English keys produces the same cover; a missing required key fails with the English key name on stderr.
-- **No new seams.** The before/after comparison of `contoh.md` (AC20) is a one-time check run from a scratch location through Seam 2. It is not committed as a permanent test.
+- **No new seams.** The before/after comparison of `example.md` (AC20) is a one-time check run from a scratch location through Seam 2. It is not committed as a permanent test.
 - **AC18 is not automated.** Absence of Indonesian prose outside the allowed places is checked by hand with `grep` during final review.
 - Prior art: the existing fixture-driven tests in the checker test file and the render test file; follow their style, with English names.
 

@@ -1,10 +1,10 @@
 ---
-judul: Dokumen Teknis Backend
-nama_aplikasi: Aplikasi Contoh
-deskripsi: Layanan contoh
-penyusun: Budi Santoso
-versi: 2.5
-tanggal: 9 Desember 2026
+title: Dokumen Teknis Backend
+app_name: Aplikasi Contoh
+description: Layanan contoh
+author: Budi Santoso
+version: 2.5
+date: 9 Desember 2026
 status: Draf
 ---
 
