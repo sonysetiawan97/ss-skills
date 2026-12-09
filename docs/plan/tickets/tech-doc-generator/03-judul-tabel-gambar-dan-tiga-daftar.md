@@ -1,28 +1,28 @@
-# 03 — Judul tabel/gambar bernomor dan tiga daftar
+# 03 — Numbered table and figure captions and three lists
 
-- **Tanggal:** 2026-12-09
+- **Date:** 2026-12-09
 - **Status:** done
 - **Selesai:** 2026-12-09 · ss-skills@uncommitted
-- **Diblokir oleh:** 01 — Kerangka skrip dan perender minimal
-- **Sumber:** docs/spec/tech-doc-generator.md
-- **Catatan status:** Saran peninjauan: (1) [clean:function-size] `isi()` di render-docx.mjs:68 menangani judul, penomoran, dan tabel sekaligus; pecah bila bertambah. (2) [clean:duplication] reset `nomor = { Tabel: 0, Gambar: 0 }` ditulis tiga kali di `isi()`.
+- **Blocked by:** 01 — Script scaffold and minimal renderer
+- **Source:** docs/spec/tech-doc-generator.md
+- **Status notes:** Review suggestions: (1) [clean:function-size] `body()` in render-docx.mjs:68 handles captions, numbering, and tables at once; split it when it grows. (2) [clean:duplication] the reset `counter = { table: 0, figure: 0 }` is written three times in `body()`.
 
-## Yang dibangun
+## What to build
 
-Penyusun menulis baris `Tabel: <judul>` di atas tabel dan `Gambar: <judul>` di bawah gambar. Perender mengubahnya menjadi Judul Tabel dan Judul Gambar bernomor per Bab (Tabel 3.2, Gambar 2.1), dengan gaya paragraf "Judul Tabel" dan "Judul Gambar". Tabel markdown dirender sebagai tabel docx. Pada tiket ini, gambar boleh masih berupa tempat penanda; penyisipan PNG ada di tiket 05.
+The Author writes a `table: <caption>` line above a table and a `figure: <caption>` line below a figure. The renderer turns them into Table Captions and Figure Captions numbered per Chapter (Tabel 3.2, Gambar 2.1), with the paragraph styles "Judul Tabel" and "Judul Gambar". Markdown tables are rendered as docx tables. In this ticket a figure may still be a placeholder; inserting the PNG is in ticket 05.
 
-Halaman awal sesudah sampul memuat, berurutan:
-- Riwayat Perubahan dari tabel di bawah `# Riwayat Perubahan` di draf. Tabel ini tanpa Judul Tabel dan tidak masuk Daftar Tabel.
-- Daftar Isi, berupa *field* TOC untuk judul tingkat 1–3.
-- Daftar Tabel dan Daftar Gambar, berupa *field* TOC berbasis gaya "Judul Tabel" dan "Judul Gambar".
+The front matter pages after the cover hold, in order:
+- "Riwayat Perubahan" from the table under `# Riwayat Perubahan` in the draft. This table has no Table Caption and is not in the List of Tables.
+- The Table of Contents, a TOC field for level 1-3 headings.
+- The List of Tables and the List of Figures, style-based TOC fields for the styles "Judul Tabel" and "Judul Gambar".
 
-Docx diatur agar Microsoft Word menawarkan pembaruan *field* saat berkas dibuka.
+The docx is set so that Microsoft Word offers to update the fields when the file is opened.
 
-## Kriteria penerimaan
+## Acceptance criteria
 
-- [ ] Judul tabel berada sebelum tabelnya di XML dokumen, dan judul gambar sesudah gambarnya.
-- [ ] Nomor dihitung ulang per Bab: tabel pertama di Bab 3 bernomor 3.1 walaupun Bab 2 memuat tabel. Tabel dan gambar di Lampiran juga diberi nomor dengan cara yang konsisten.
-- [ ] Tabel di sampul dan Riwayat Perubahan tidak bernomor dan tidak bergaya "Judul Tabel".
-- [ ] XML dokumen memuat tiga *field* TOC: satu untuk judul tingkat 1–3, satu berbasis gaya "Judul Tabel", dan satu berbasis gaya "Judul Gambar".
-- [ ] Pengaturan dokumen meminta Word memperbarui *field* saat dibuka.
-- [ ] `node --test` memeriksa urutan dan nomor judul, tiga *field* TOC, dan tidak adanya judul pada tabel Riwayat Perubahan.
+- [ ] The table caption comes before its table in the document XML, and the figure caption comes after its figure.
+- [ ] Numbers restart per Chapter: the first table in Chapter 3 is numbered 3.1 even though Chapter 2 holds a table. Tables and figures in an Appendix are also numbered in a consistent way.
+- [ ] Tables on the cover and in "Riwayat Perubahan" are not numbered and do not use the style "Judul Tabel".
+- [ ] The document XML holds three TOC fields: one for level 1-3 headings, one based on the style "Judul Tabel", and one based on the style "Judul Gambar".
+- [ ] The document settings ask Word to update fields on open.
+- [ ] `node --test` checks the order and numbers of captions, the three TOC fields, and that the "Riwayat Perubahan" table has no caption.

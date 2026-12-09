@@ -1,39 +1,39 @@
-# 02 — Pemeriksa draf dan aturan bahasa
+# 02 — Draft checker and language rules
 
-- **Tanggal:** 2026-12-09
-- **Status:** done · unverified: pencocokan pasangan kata dengan KBBI VI daring (kbbi.kemdikbud.go.id tidak terjangkau dari lingkungan ini; pasangan PRD R20 dipakai apa adanya)
-- **Diblokir oleh:** Tidak ada — bisa dimulai segera
-- **Sumber:** docs/spec/tech-doc-generator.md
+- **Date:** 2026-12-09
+- **Status:** done · unverified: matching word pairs against KBBI VI online (kbbi.kemdikbud.go.id is not reachable from this environment; the PRD R20 pairs were used as they are)
+- **Blocked by:** None — can start immediately
+- **Source:** docs/spec/tech-doc-generator.md
 - **Selesai:** 2026-12-09 · ss-skills@uncommitted
 
-## Yang dibangun
+## What to build
 
-Penyusun (atau agen) menjalankan pemeriksa dengan sebuah Draf Antara dan mendapat satu baris `baris: masalah: saran` per temuan, dengan *exit* 0 bila bersih dan 1 bila ada temuan. Ini Seam S1.
+The Author (or an agent) runs the checker with an Interim Draft and gets one `line: problem: suggestion` line per finding, with exit 0 when clean and 1 when there are findings. This is Seam S1.
 
-Tiket ini juga menulis dua berkas rujukan skill:
-- `aturan-bahasa.md`: aturan Ragam Baku (PRD R19) dan ketentuan tata letak yang menjadi tanggung jawab penyusun draf (R30, R31, R33).
-- `padanan-istilah.md`: empat kelompok istilah (R20) dalam bentuk tabel. Pemeriksa membaca daftar katanya dari berkas ini, bukan dari salinan di kode.
+This ticket also writes two reference files for the skill:
+- `language-rules.md`: the Standard Register rules (PRD R19) and the layout rules the draft writer is responsible for (R30, R31, R33).
+- `term-equivalents.md`: the four groups of terms (R20) as tables. The checker reads its word list from this file, not from a copy in code.
 
-Sebelum `padanan-istilah.md` ditulis final, setiap pasangan kata tidak baku → baku dicocokkan dengan KBBI VI daring. Pasangan yang tidak cocok dikoreksi dan dicatat di catatan status tiket.
+Before `term-equivalents.md` is written in final form, each non-standard → standard word pair is matched against KBBI VI online. Pairs that do not match are corrected and recorded in the status notes of the ticket.
 
-## Kriteria penerimaan
+## Acceptance criteria
 
-- [x] Pemeriksa melaporkan kata yang wajib diganti beserta padanannya, misalnya `file` → berkas.
-- [x] Pemeriksa melaporkan padanan dari istilah tetap beserta istilah asingnya, misalnya "kerangka kerja" → *framework*.
-- [x] Pemeriksa melaporkan kata tidak baku beserta bentuk bakunya, misalnya "resiko" → risiko.
-- [x] Pemeriksa melaporkan kata ganti orang pertama (saya, kami, kita, Anda) dengan saran "pengembang" atau kalimat tanpa subjek orang.
-- [x] Pemeriksa melaporkan kalimat yang lebih dari 25 kata.
-- [x] Pemeriksa melaporkan tabel tanpa baris `Tabel:` tepat di atasnya, serta gambar atau blok Mermaid tanpa baris `Gambar:` tepat di bawahnya.
-- [x] Pemeriksa melaporkan Subbab yang tabel atau gambar pertamanya tidak didahului paragraf pendahuluan.
-- [x] Isi blok kode, kode sebaris, *frontmatter*, dan tabel di bawah `# Riwayat Perubahan` tidak dilaporkan.
-- [x] Nomor baris di setiap temuan menunjuk baris yang benar di berkas draf.
-- [x] `node --test`: draf contoh bersih menghasilkan *exit* 0 tanpa keluaran. Draf contoh yang memuat "saya", "file", "kerangka kerja", "resiko", kalimat 30 kata, tabel tanpa judul, dan Subbab yang dibuka dengan tabel menghasilkan *exit* 1 dan tujuh temuan.
+- [x] The checker reports a word that must be replaced, with its equivalent, for example `file` → berkas.
+- [x] The checker reports the equivalent of a fixed term, with its foreign term, for example "kerangka kerja" → *framework*.
+- [x] The checker reports a non-standard word, with its standard form, for example "resiko" → risiko.
+- [x] The checker reports first-person pronouns (saya, kami, kita, Anda) with the suggestion "pengembang" or a sentence with no personal subject.
+- [x] The checker reports a sentence of more than 25 words.
+- [x] The checker reports a table with no `table:` line directly above it, and a figure or Mermaid block with no `figure:` line directly below it.
+- [x] The checker reports a Section whose first table or figure is not preceded by an introductory paragraph.
+- [x] The content of code blocks, inline code, frontmatter, and tables under `# Riwayat Perubahan` is not reported.
+- [x] The line number in each finding points to the correct line in the draft file.
+- [x] `node --test`: a clean sample draft gives exit 0 with no output. A sample draft that contains "saya", "file", "kerangka kerja", "resiko", a 30-word sentence, a table with no caption, and a Section that opens with a table gives exit 1 and seven findings.
 
-## Catatan status
+## Status notes
 
-- Pasangan kata R20 belum dicocokkan dengan KBBI VI daring, jadi belum ada koreksi.
-- Istilah tetap *frontmatter* dan *field* tidak diperiksa otomatis karena padanannya terlalu umum; keduanya tetap ditulis asing dan miring oleh penyusun draf.
-- Baris `Tabel:` atau `Gambar:` boleh dipisah satu baris kosong dari tabel atau gambarnya.
-- Saran tinjauan [clean:function-size] `periksa()` di `cek-draf.mjs` mengerjakan pemindaian blok, tata letak, dan kalimat sekaligus; pecah bila aturan bertambah.
-- Saran tinjauan [clean:names] `tipeJudul` dan `tipeJudulGambar` mirip tetapi beda tugas; beri nama yang membedakan.
-- Saran tinjauan [clean:tests] indentasi baris `ada(10, ...)` di `cek-draf.test.mjs` salah; satu uji memuat tujuh pernyataan.
+- The R20 word pairs were not yet matched against KBBI VI online, so there are no corrections yet.
+- The fixed terms for frontmatter and field are not checked automatically because their equivalents are too common; the draft writer still writes both in foreign form and italic.
+- A `table:` or `figure:` line may be separated by one blank line from its table or figure.
+- Review suggestion [clean:function-size] `check()` in `check-draft.mjs` does block scanning, layout checks, and sentence checks at once; split it when rules are added.
+- Review suggestion [clean:names] `headingType` and `figureHeadingType` are similar but do different jobs; give them names that tell them apart.
+- Review suggestion [clean:tests] the indentation of the `has(10, ...)` line in `check-draft.test.mjs` is wrong; one test holds seven assertions.

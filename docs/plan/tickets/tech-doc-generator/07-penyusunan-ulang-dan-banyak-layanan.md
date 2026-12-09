@@ -1,31 +1,31 @@
-# 07 — Penyusunan ulang dan banyak layanan
+# 07 — Re-composition and multiple services
 
-- **Tanggal:** 2026-12-09
-- **Status:** done · unverified: uji coba memakai draf dari fixture `draf-bersih.md` yang disunting, bukan hasil agen yang mengikuti SKILL.md di repo dua layanan sungguhan
+- **Date:** 2026-12-09
+- **Status:** done · unverified: the trial used a draft taken from the edited fixture `clean-draft.md`, not the result of an agent following SKILL.md in a real two-service repository
 - **Selesai:** 2026-12-09 · ss-skills@uncommitted
-- **Diblokir oleh:** 06 — Skill: penyusunan pertama
-- **Sumber:** docs/spec/tech-doc-generator.md
+- **Blocked by:** 06 — Skill: first composition
+- **Source:** docs/spec/tech-doc-generator.md
 
-## Yang dibangun
+## What to build
 
-**Penyusunan ulang.** Penyusun menjalankan skill lagi di repo yang sudah punya Draf Antara. Skill:
-- memperbarui draf di path yang sama
-- menaikkan versi minor di *frontmatter* (1.0 → 1.1)
-- menambah satu baris Riwayat Perubahan berisi ringkasan bagian yang berubah, yang ditampilkan di Gerbang Tinjauan untuk disetujui
-- setelah disetujui, merender docx baru ber-timestamp tanpa menghapus docx sebelumnya
+**Re-composition.** The Author runs the skill again in a repository that already has an Interim Draft. The skill:
+- updates the draft at the same path
+- raises the minor version in the frontmatter (1.0 → 1.1)
+- adds one "Riwayat Perubahan" row with a summary of the changed parts, shown at the Review Gate for approval
+- after approval, renders a new timestamped docx without deleting the previous docx
 
-**Banyak layanan.** Di repo dengan lebih dari satu layanan backend, Ringkasan Awal menampilkan daftar layanan yang terdeteksi. Penyusun memilih satu, beberapa, atau semua, dan setiap layanan yang dipilih menghasilkan satu Dokumen Teknis. Bila satu kali jalan menghasilkan lebih dari satu dokumen, Judul Dokumen diberi akhiran ": <layanan>", dan *slug* serta nama berkas ikut berubah. Bila hanya satu dokumen, judul dipakai apa adanya.
+**Multiple services.** In a repository with more than one backend service, the Initial Summary shows the list of detected services. The Author chooses one, several, or all, and each chosen service produces one Technical Document. When one run produces more than one document, the Document Title gets the suffix ": <service>", and the slug and file name change with it. When there is only one document, the title is used as it is.
 
-## Kriteria penerimaan
+## Acceptance criteria
 
-- [x] `SKILL.md` membedakan penyusunan pertama dan penyusunan ulang dari ada atau tidaknya Draf Antara di `docs/tech-doc/<slug>.md`.
-- [x] Pada penyusunan ulang, versi naik satu angka minor, Riwayat Perubahan bertambah tepat satu baris, dan ringkasan perubahan ditampilkan di Gerbang Tinjauan sebelum render.
-- [x] Docx dari render sebelumnya tetap ada setelah render baru.
-- [x] `SKILL.md` menjelaskan cara mendeteksi lebih dari satu layanan backend, pilihan satu/beberapa/semua, dan aturan akhiran ": <layanan>".
-- [x] Uji coba pada repo contoh dengan dua layanan dan pilihan "semua" menghasilkan dua Draf Antara dengan judul berakhiran nama layanannya dan dua docx yang lolos render. Hasilnya dicatat di catatan status tiket.
-- [x] Uji coba penyusunan kedua pada repo contoh tiket 06 menghasilkan versi 1.1 dan dua docx ber-timestamp berbeda.
+- [x] `SKILL.md` tells first composition and re-composition apart by whether an Interim Draft exists at `docs/tech-doc/<slug>.md`.
+- [x] In re-composition, the version goes up by one minor number, "Riwayat Perubahan" grows by exactly one row, and the summary of changes is shown at the Review Gate before rendering.
+- [x] The docx from the earlier render still exists after the new render.
+- [x] `SKILL.md` explains how to detect more than one backend service, the choice of one/several/all, and the rule for the ": <service>" suffix.
+- [x] A trial on a sample repository with two services and the choice "all" produces two Interim Drafts with titles ending in their service names, and two docx files that render. The result is recorded in the status notes of the ticket.
+- [x] A second-composition trial on the sample repository of ticket 06 produces version 1.1 and two docx files with different timestamps.
 
-## Catatan status
+## Status notes
 
-- Uji coba 2026-12-09 (direktori sementara): dua draf `dokumen-teknis-billing-api-pembayaran.md` dan `...-notifikasi.md`, judul berakhiran ": <layanan>". `cek-draf.mjs` keluar 0 dan `render-docx.mjs` keluar 0 untuk keduanya, menghasilkan dua docx. Penyusunan ulang pada draf pembayaran: versi 1.0 menjadi 1.1, Riwayat Perubahan bertambah satu baris, render kedua menghasilkan `...-1018-...docx` tanpa menghapus `...-1017-...docx`.
-- Saran review (1): `skills/tech-doc-generator/SKILL.md` langkah 5 berjudul "Tulis Draf Antara versi 1.0 (penyusunan ulang: perbarui draf)" dan tidak semua langkah berbeda diberi tanda "Penyusunan ulang" seperti dijanjikan paragraf pembuka alur; selaraskan klaim dan judul.
+- Trial 2026-12-09 (temporary directory): two drafts `dokumen-teknis-billing-api-pembayaran.md` and `...-notifikasi.md`, titles ending in ": <service>". `check-draft.mjs` exited 0 and `render-docx.mjs` exited 0 for both, producing two docx files. Re-composition on the pembayaran draft: version 1.0 became 1.1, "Riwayat Perubahan" grew by one row, and the second render produced `...-1018-...docx` without deleting `...-1017-...docx`.
+- Review suggestion (1): step 5 of `skills/tech-doc-generator/SKILL.md` is titled "Write the Interim Draft version 1.0 (re-composition: update the draft)" and not every step that differs is marked "Re-composition" as the opening paragraph of the flow promises; align the claim and the title.

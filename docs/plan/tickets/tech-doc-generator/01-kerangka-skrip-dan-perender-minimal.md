@@ -1,24 +1,24 @@
-# 01 — Kerangka skrip dan perender minimal
+# 01 — Script scaffold and minimal renderer
 
-- **Tanggal:** 2026-12-09
-- **Status:** done · unverified: docx terbuka tanpa galat di Microsoft Word
-- **Catatan tinjauan:** Saran (1) [clean:error-handling] render-docx.mjs `pisahFrontmatter`/`gagal` memanggil `process.exit` di dalam fungsi pembantu; pertimbangkan melempar galat dan menangkapnya di batas skrip. (2) [clean:speculative-generality] tidak ada.
+- **Date:** 2026-12-09
+- **Status:** done · unverified: docx opens without error in Microsoft Word
+- **Review notes:** Suggestions (1) [clean:error-handling] `splitFrontmatter`/`fail` in render-docx.mjs call `process.exit` inside helper functions; consider throwing an error and catching it at the script boundary. (2) [clean:speculative-generality] none.
 - **Selesai:** 2026-12-09 · /Volumes/workspace/ss/skills/ss-skills@uncommitted
-- **Diblokir oleh:** Tidak ada — bisa dimulai segera
-- **Sumber:** docs/spec/tech-doc-generator.md
+- **Blocked by:** None — can start immediately
+- **Source:** docs/spec/tech-doc-generator.md
 
-## Yang dibangun
+## What to build
 
-Peluru pelacak (*tracer bullet*) untuk perender. Pemelihara skill menjalankan perender dengan sebuah Draf Antara dan nama berkas keluaran, lalu mendapat docx yang bisa dibuka. Sampul dan tabel versinya diisi dari *frontmatter* datar: `judul`, `nama_aplikasi`, `deskripsi`, `penyusun`, `organisasi`, `versi`, `tanggal`, `status`, `diperiksa_oleh`. Judul `#`/`##`/`###` dan paragraf di isi draf muncul sebagai judul dan paragraf docx, dengan nomor judul ditulis apa adanya seperti di draf.
+A tracer bullet for the renderer. The skill maintainer runs the renderer with an Interim Draft and an output file name, and gets a docx that opens. The cover and its version table are filled from the flat frontmatter: `title`, `app_name`, `description`, `author`, `organization`, `version`, `date`, `status`, `reviewed_by`. Headings `#`/`##`/`###` and paragraphs in the draft body appear as headings and paragraphs in the docx, with heading numbers written as they are in the draft.
 
-Tiket ini juga menyiapkan folder skrip skill dengan `package.json` yang memuat tiga dependensi (`docx`, `marked`, `@mermaid-js/mermaid-cli`), serta *harness* `node --test` yang merender draf contoh dan membaca XML di dalam docx lewat `unzip -p`. *Harness* ini menjadi Seam S2.
+This ticket also sets up the skill's script folder with a `package.json` that holds three dependencies (`docx`, `marked`, `@mermaid-js/mermaid-cli`), and a `node --test` harness that renders a sample draft and reads the XML inside the docx with `unzip -p`. This harness becomes Seam S2.
 
-## Kriteria penerimaan
+## Acceptance criteria
 
-- [ ] Perender menerima path Draf Antara dan path keluaran, lalu menulis docx yang terbuka tanpa galat di Microsoft Word.
-- [ ] Sampul memuat Judul Dokumen, nama aplikasi, satu baris deskripsi, "Disusun oleh <Penyusun>", baris "untuk Pengembang dan Pemilik Proyek", dan tabel Versi, Tanggal, Status, Disusun Oleh, Diperiksa Oleh dari *frontmatter*.
-- [ ] Organisasi hanya dicantumkan bila `organisasi` terisi; `diperiksa_oleh` yang kosong menghasilkan sel kosong.
-- [ ] Judul tingkat 1–3 dan paragraf di isi draf muncul di docx dengan teks judul yang sama persis.
-- [ ] Draf tanpa *frontmatter* atau tanpa kunci wajib menghasilkan galat yang menyebut kunci yang hilang dan *exit* bukan 0.
-- [ ] `package.json` memuat `docx`, `marked`, dan `@mermaid-js/mermaid-cli`; `node_modules` tidak ter-*commit*.
-- [ ] `node --test` lulus dan memeriksa sampul serta judul melalui isi `word/document.xml`.
+- [ ] The renderer takes the path of an Interim Draft and an output path, then writes a docx that opens without error in Microsoft Word.
+- [ ] The cover has the Document Title, the application name, a one-line description, "Disusun oleh <Author>", the line "untuk Pengembang dan Pemilik Proyek", and a table of Version, Date, Status, Prepared By, and Reviewed By from the frontmatter.
+- [ ] The organization is shown only when `organization` is filled; an empty `reviewed_by` produces an empty cell.
+- [ ] Level 1-3 headings and paragraphs in the draft body appear in the docx with exactly the same heading text.
+- [ ] A draft with no frontmatter or without a required key produces an error that names the missing key, and a non-zero exit.
+- [ ] `package.json` holds `docx`, `marked`, and `@mermaid-js/mermaid-cli`; `node_modules` is not committed.
+- [ ] `node --test` passes and checks the cover and headings through the content of `word/document.xml`.

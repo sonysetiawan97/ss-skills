@@ -1,31 +1,31 @@
-# 05 — Diagram Mermaid
+# 05 — Mermaid diagrams
 
-- **Tanggal:** 2026-12-09
+- **Date:** 2026-12-09
 - **Status:** done
-- **Diblokir oleh:** 03 — Judul tabel/gambar bernomor dan tiga daftar
-- **Sumber:** docs/spec/tech-doc-generator.md
+- **Blocked by:** 03 — Numbered table and figure captions and three lists
+- **Source:** docs/spec/tech-doc-generator.md
 - **Selesai:** 2026-12-09 · /Volumes/workspace/ss/skills/ss-skills@uncommitted
 
-## Yang dibangun
+## What to build
 
-Penyusun menulis diagram sebagai blok `mermaid` di Draf Antara. Perender mengubahnya menjadi PNG di direktori `img/` di samping draf, memakai `@mermaid-js/mermaid-cli` dengan Chrome lokal. Path Chrome dibaca dari `CHROME_PATH`, atau dari path bawaan per OS bila variabel itu kosong. PNG itu disisipkan ke docx bersama Judul Gambar bernomor di bawahnya. Gambar markdown biasa (`![...](img/...)`) juga disisipkan dengan cara yang sama.
+The Author writes a diagram as a `mermaid` block in the Interim Draft. The renderer turns it into a PNG in the `img/` directory next to the draft, using `@mermaid-js/mermaid-cli` with a local Chrome. The Chrome path is read from `CHROME_PATH`, or from a default path per OS when the variable is empty. The PNG is inserted into the docx with a numbered Figure Caption below it. A plain markdown image (`![...](img/...)`) is inserted in the same way.
 
-Bila Chrome tidak bisa dipakai atau render gagal, isi blok ditulis sebagai blok kode di docx. Perender mencetak peringatan ke stderr yang menyebut diagram yang gagal, lalu tetap menyelesaikan docx dengan *exit* 0. Pemasangan dependensi tidak mengunduh Chromium (`PUPPETEER_SKIP_DOWNLOAD=true`).
+If Chrome cannot be used or the render fails, the block content is written as a code block in the docx. The renderer prints a warning to stderr that names the failed diagram, then finishes the docx with exit 0. Installing dependencies does not download Chromium (`PUPPETEER_SKIP_DOWNLOAD=true`).
 
-Tiket ini juga membuktikan asumsi bahwa mermaid-cli bisa memakai Chrome lokal di macOS. Hasilnya dicatat di catatan status tiket.
+This ticket also proves the assumption that mermaid-cli can use a local Chrome on macOS. The result is recorded in the status notes of the ticket.
 
-## Kriteria penerimaan
+## Acceptance criteria
 
-- [ ] Blok `mermaid` yang valid menghasilkan PNG di `img/` dan gambar di docx, dengan Judul Gambar bernomor di bawahnya.
-- [ ] Gambar markdown dengan path relatif ke draf disisipkan ke docx dengan Judul Gambar dari baris `Gambar:`.
-- [ ] Dengan `CHROME_PATH` yang menunjuk berkas yang tidak ada, render tetap selesai dengan *exit* 0, blok Mermaid muncul sebagai blok kode, dan stderr memuat peringatan yang menyebut diagram itu.
-- [ ] Gambar yang dirender masuk Daftar Gambar lewat gaya "Judul Gambar".
-- [ ] `npm install` dengan `PUPPETEER_SKIP_DOWNLOAD=true` tidak mengunduh Chromium.
-- [ ] `node --test` mencakup jalur gagal; jalur berhasil diuji bila Chrome tersedia dan dilewati dengan pesan jelas bila tidak.
+- [ ] A valid `mermaid` block produces a PNG in `img/` and an image in the docx, with a numbered Figure Caption below it.
+- [ ] A markdown image with a path relative to the draft is inserted into the docx with the Figure Caption from the `figure:` line.
+- [ ] With `CHROME_PATH` pointing to a file that does not exist, the render still finishes with exit 0, the Mermaid block appears as a code block, and stderr holds a warning that names that diagram.
+- [ ] A rendered figure appears in the List of Figures through the style "Judul Gambar".
+- [ ] `npm install` with `PUPPETEER_SKIP_DOWNLOAD=true` does not download Chromium.
+- [ ] `node --test` covers the failure path; the success path is tested when Chrome is available and skipped with a clear message when it is not.
 
-## Catatan status
+## Status notes
 
-- Asumsi terbukti: `@mermaid-js/mermaid-cli` (mmdc) memakai Google Chrome lokal di macOS lewat `executablePath` di berkas konfigurasi Puppeteer; `npm install` dengan `PUPPETEER_SKIP_DOWNLOAD=true` tidak mengunduh Chromium.
-- Uji `node --test`: 15 lulus, 0 gagal, 0 dilewati (Chrome tersedia).
-- Saran review (clean:function-size) render-docx.mjs `mermaid()`: fungsi mencampur pengecekan prasyarat, penulisan berkas sementara, dan pemanggilan mmdc; pertimbangkan memecah bila bertambah.
-- Saran review (clean:duplication) `CHROME_BAWAAN`/`chrome()` dan `PNG` fixture tidak diduplikasi, tetapi path Chrome bawaan diulang di render.test.mjs; ambil dari satu sumber bila berubah.
+- Assumption proved: `@mermaid-js/mermaid-cli` (mmdc) uses the local Google Chrome on macOS through `executablePath` in the Puppeteer config file; `npm install` with `PUPPETEER_SKIP_DOWNLOAD=true` does not download Chromium.
+- `node --test` run: 15 passed, 0 failed, 0 skipped (Chrome available).
+- Review suggestion (clean:function-size) `mermaid()` in render-docx.mjs: the function mixes precondition checks, writing a temporary file, and calling mmdc; consider splitting when it grows.
+- Review suggestion (clean:duplication) `DEFAULT_CHROME`/`chrome()` and the `PNG` fixture are not duplicated, but the default Chrome path is repeated in render.test.mjs; take it from one source if it changes.
