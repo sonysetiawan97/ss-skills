@@ -33,7 +33,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 ### Skill files
 
 1. The skill lives in `skills/tech-doc-generator/` and consists of `SKILL.md`, `references/backend.md`, `references/language-rules.md`, `references/term-equivalents.md`, `scripts/render-docx.mjs`, `scripts/check-draft.mjs`, and `scripts/package.json`.
-2. The renderer and the checker are written once and reused. The skill does not create new renderer or checker code when it runs.
+2. The renderer and the checker are written once and reused. The skill does not create new renderer or checker code when it runs. The scripts themselves change only as maintenance at the Author's request, with their tests rerun.
 3. `scripts/package.json` lists the dependencies `docx` (docx-js) to build the docx, `marked` to parse the Interim Draft, and `@mermaid-js/mermaid-cli` to render diagrams. The skill runs `npm install` in `scripts/` only when `node_modules` does not exist. `node_modules` is not committed.
 4. Diagrams are written as Mermaid blocks in the Interim Draft and rendered to PNG with `@mermaid-js/mermaid-cli` using the installed Chrome, without downloading Chromium. If rendering fails, the Mermaid block is written as text in the docx and the failure is recorded in the final report. No online diagram service is used.
 5. The skill detects the repository kind and then loads the matching reference file. The first version loads only `references/backend.md`.
@@ -56,10 +56,10 @@ Developers need to compose a Technical Document as a docx for every backend proj
 16. The content of 1.1 Latar Belakang and 1.2 Ruang Lingkup is searched in order in the `README`, `docs/prd.md`, `docs/adr/`, and `GLOSSARY.md` of the documented repository.
 17. When information for a section is not found, the skill asks "where can it be found?":
     - If the answer is that it does not exist, the section is written as nonexistent together with evidence from the code (see R25).
-    - If the Author gives a direct explanation, a local path the host can read, or a public URL, the section is written from that information and the source is not recorded in Appendix A.
+    - If the Author gives a direct explanation, a local path the host can read, or a public URL, the section is written from that information.
     - For a private URL (Google Docs, Confluence, internal GitLab), the skill asks the Author to paste the content.
     - If the information is still unclear, the skill keeps asking until it is clear.
-18. Every repository file read to fill the document is recorded in Appendix A.
+18. The document never cites repository files or paths as sources, never lists documentation mismatches, and lists every API endpoint one per row.
 
 ### Language
 
@@ -96,7 +96,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
     | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi |
     | Bab 4 Keamanan | 4.1 Autentikasi dan Otorisasi, 4.2 Enkripsi Data |
     | Bab 5 Deployment dan Monitoring | 5.1 Lingkungan, 5.2 Logging |
-    | Lampiran | A Rujukan Berkas yang Dibaca, B Istilah Penting, C Ketidaksesuaian Dokumentasi dan Batasan, D Kode dan Kueri Panjang |
+    | Lampiran | A Istilah Penting |
 
     The document has no closing chapter ("Penutup").
 24. The skill may add Sections at the end of a Chapter when there is content that does not fit the fixed Sections, for example the middleware chain, CORS, and rate limit in Bab 4. Added Sections are numbered after the fixed Sections and named in the final report.

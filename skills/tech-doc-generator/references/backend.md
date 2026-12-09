@@ -14,7 +14,7 @@ The document contains these parts in order. It has no closing chapter ("Penutup"
 | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi |
 | Bab 4 Keamanan | 4.1 Autentikasi dan Otorisasi, 4.2 Enkripsi Data |
 | Bab 5 Deployment dan Monitoring | 5.1 Lingkungan, 5.2 Logging |
-| Lampiran | A Rujukan Berkas yang Dibaca, B Istilah Penting, C Ketidaksesuaian Dokumentasi dan Batasan, D Kode dan Kueri Panjang |
+| Lampiran | A Istilah Penting |
 
 Title form in the draft:
 
@@ -22,10 +22,16 @@ Title form in the draft:
 # Bab 2 Arsitektur Sistem
 ## 2.1 Diagram Arsitektur
 # Lampiran
-## A Rujukan Berkas yang Dibaca
+## A Istilah Penting
 ```
 
 Look for 1.1 Latar Belakang and 1.2 Ruang Lingkup in this order: the repo's `README`, `docs/prd.md`, `docs/adr/`, and `GLOSSARY.md`.
+
+## Content rules
+
+- The document is printed, so the reader cannot open the repo. Never cite a repo file, path, or "see file X" as a source, as evidence, or in a "Bukti" or "Rujukan" column. State the fact itself. Code identifiers that belong to the system (endpoint paths, tables, columns, variable names, topic names) stay.
+- Write only what the system does. Do not list documentation mismatches, doc-versus-code differences, or known gaps in the repo's own docs. A fact that is missing is asked about in step 4, not noted in the document.
+- 3.2 API is complete: one row per endpoint, with method, path, and function. Never use `...`, `*`, or "dan seterusnya" to stand in for several endpoints. A route that is a path prefix (for example a proxy mount) is listed as the prefix and says what it forwards. If a service has no HTTP endpoint, one paragraph says so.
 
 ## Content placement
 

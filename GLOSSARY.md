@@ -73,5 +73,5 @@ Text numbered per Chapter below a figure or diagram, such as "Gambar 2.1 Arsitek
 _Avoid_: figure title, legend
 
 **Appendix**:
-The part after the last Chapter that holds read-file references, key terms, documentation mismatches and limits, and long code or queries. Output label: "Lampiran".
+The part after the last Chapter that holds the key terms. Output label: "Lampiran".
 _Avoid_: attachment, annex, Technical Appendix
