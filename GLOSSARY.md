@@ -1,77 +1,77 @@
 # tech-doc-generator
 
-Skill umum yang menyusun Dokumen Teknis untuk repositori proyek apa pun dalam bentuk docx, berbahasa Indonesia ragam baku.
+General-purpose skill that composes a Technical Document as a docx for any project repository. Skill instructions and implementation are in English; the generated document is in Indonesian Standard Register.
 
-## Bahasa
+## Language
 
-**Dokumen Teknis**:
-Dokumen docx yang menjelaskan susunan, antarmuka, data, dan batasan sebuah aplikasi berdasarkan kode dan Sumber Data yang dibaca.
-_Hindari_: tech doc, dokumentasi teknis, spesifikasi teknis
+**Technical Document**:
+A docx that explains the structure, interfaces, data, and constraints of an application, based on the code and Data Sources read. Output label: "Dokumen Teknis".
+_Avoid_: tech doc, technical documentation, technical spec
 
-**Pembaca Utama**:
-Pengembang internal, pengembang eksternal, dan pemilik proyek; Dokumen Teknis ditulis untuk kebutuhan mereka.
-_Hindari_: target audiens, user
+**Primary Reader**:
+Internal developers, external developers, and project owners; the Technical Document is written for their needs.
+_Avoid_: target audience, user
 
-**Pembaca Sekunder**:
-Pemangku kepentingan atau pengguna yang mungkin membaca Dokumen Teknis, tetapi isinya tidak disesuaikan untuk mereka.
-_Hindari_: stakeholder, user
+**Secondary Reader**:
+A stakeholder or user who may read the Technical Document, but for whom its content is not tailored.
+_Avoid_: stakeholder, user
 
-**Ragam Baku**:
-Bahasa Indonesia yang mengikuti EYD Edisi V dan kata baku KBBI, dengan kalimat aktif yang pendek.
-_Hindari_: bahasa formal, bahasa penelitian
+**Standard Register**:
+Indonesian that follows EYD Edisi V and KBBI standard words, in short active sentences.
+_Avoid_: formal language, academic language
 
-**Draf Antara**:
-Berkas markdown hasil penyusunan yang ditinjau sebelum dirender menjadi docx.
-_Hindari_: draf mentah, intermediate, sumber markdown
+**Interim Draft**:
+The markdown file produced by composition, reviewed before it is rendered to docx. Its frontmatter keys and line markers (`table:`, `figure:`) are English syntax; its content is Indonesian.
+_Avoid_: raw draft, intermediate, markdown source
 
-**Sumber Data**:
-Berkas atau sistem yang dibaca untuk mengisi Dokumen Teknis, seperti kode, spesifikasi, konfigurasi, migrasi, dan database dalam mode baca saja.
-_Hindari_: referensi, input
+**Data Source**:
+A file or system read to fill the Technical Document, such as code, specs, configuration, migrations, and a database in read-only mode.
+_Avoid_: reference, input
 
-**Pengembang**:
-Tim yang membangun aplikasi yang didokumentasikan; kata ini menggantikan kata ganti orang pertama dalam Dokumen Teknis.
-_Hindari_: saya, kami, kita, penulis, developer
+**Developer**:
+The team that builds the documented application; in the generated document this word ("Pengembang") replaces first-person pronouns.
+_Avoid_: I, we, writer, programmer
 
-**Penyusun**:
-Orang yang menjalankan skill dan namanya tercantum pada kolom "Disusun Oleh".
-_Hindari_: penulis, author, pembuat
+**Author**:
+The person who runs the skill and whose name appears in the "Disusun Oleh" column.
+_Avoid_: writer, creator, maker
 
-**Judul Dokumen**:
-Judul pada sampul yang menjadi dasar nama berkas keluaran; bawaannya "Dokumen Teknis Backend" dan dapat diganti menjadi "Dokumen Teknis <nama aplikasi>".
-_Hindari_: nama dokumen, title
+**Document Title**:
+The cover title from which the output file name is derived; defaults to "Dokumen Teknis Backend" and may be changed to "Dokumen Teknis <application name>".
+_Avoid_: document name, title
 
-## Alur Skill
+## Skill Flow
 
-**Ringkasan Awal**:
-Daftar yang ditampilkan skill sebelum menyusun: Penyusun, Judul Dokumen, layanan yang didokumentasikan, Sumber Data, dan bagian yang informasinya belum ada.
-_Hindari_: preflight, konfirmasi awal
+**Initial Summary**:
+The list the skill shows before composing: Author, Document Title, services to document, Data Sources, and sections whose information is missing.
+_Avoid_: preflight, initial confirmation
 
-**Gerbang Tinjauan**:
-Titik ketika skill berhenti setelah Draf Antara lolos pemeriksaan bahasa dan menunggu persetujuan sebelum merender docx.
-_Hindari_: review, approval
+**Review Gate**:
+The point where the skill stops after the Interim Draft passes the language check, and waits for approval before rendering docx.
+_Avoid_: review, approval
 
-## Susunan Dokumen
+## Document Structure
 
-**Templat Backend**:
-Daftar Bab dan Subbab minimum untuk Dokumen Teknis repositori backend; skill boleh menambah Subbab di akhir sebuah bab.
-_Hindari_: kerangka, outline, struktur
+**Backend Template**:
+The minimum list of Chapters and Sections for a backend repository's Technical Document; the skill may add Sections at the end of a Chapter.
+_Avoid_: skeleton, outline, structure
 
-**Bab**:
-Bagian bernomor tingkat pertama dalam isi Dokumen Teknis, seperti "Bab 2 Arsitektur Sistem".
-_Hindari_: section, chapter, bagian
+**Chapter**:
+A numbered first-level part of the document body, such as "Bab 2 Arsitektur Sistem". Output label: "Bab".
+_Avoid_: part, bab
 
-**Subbab**:
-Bagian bernomor tingkat kedua di dalam Bab, seperti "2.1 Diagram Arsitektur".
-_Hindari_: sub-bab, sub bab, subsection, subbagian
+**Section**:
+A numbered second-level part within a Chapter, such as "2.1 Diagram Arsitektur". Output label: "Subbab".
+_Avoid_: subchapter, subsection, subbab
 
-**Judul Tabel**:
-Teks bernomor per Bab di atas tabel, seperti "Tabel 3.2 Daftar endpoint", yang terdaftar di Daftar Tabel.
-_Hindari_: caption, keterangan tabel
+**Table Caption**:
+Text numbered per Chapter above a table, such as "Tabel 3.2 Daftar endpoint", listed in the List of Tables. Output label: "Judul Tabel".
+_Avoid_: table title, legend
 
-**Judul Gambar**:
-Teks bernomor per Bab di bawah gambar atau diagram, seperti "Gambar 2.1 Arsitektur sistem", yang terdaftar di Daftar Gambar.
-_Hindari_: caption, keterangan gambar
+**Figure Caption**:
+Text numbered per Chapter below a figure or diagram, such as "Gambar 2.1 Arsitektur sistem", listed in the List of Figures. Output label: "Judul Gambar".
+_Avoid_: figure title, legend
 
-**Lampiran**:
-Bagian sesudah Bab terakhir yang memuat rujukan berkas yang dibaca, istilah penting, ketidaksesuaian dokumentasi dan batasan, serta kode atau kueri panjang.
-_Hindari_: appendix, Lampiran Teknis
+**Appendix**:
+The part after the last Chapter that holds read-file references, key terms, documentation mismatches and limits, and long code or queries. Output label: "Lampiran".
+_Avoid_: attachment, annex, Technical Appendix
