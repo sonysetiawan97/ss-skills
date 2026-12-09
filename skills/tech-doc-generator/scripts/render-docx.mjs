@@ -2,7 +2,8 @@
 // Pemakaian: node render-docx.mjs <draf.md> <keluaran.docx>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType,
-  HeadingLevel, AlignmentType, TableOfContents, StyleLevel, PageBreak } from 'docx';
+  HeadingLevel, AlignmentType, TableOfContents, StyleLevel, Header, Footer, PageNumber,
+  NumberFormat, LevelFormat, ShadingType } from 'docx';
 import { marked } from 'marked';
 
 const WAJIB = ['judul', 'nama_aplikasi', 'deskripsi', 'penyusun', 'versi', 'tanggal', 'status'];
@@ -25,7 +26,8 @@ function pisahFrontmatter(src) {
 const para = (teks, opsi = {}) => new Paragraph({ children: [new TextRun(teks)], ...opsi });
 const tengah = (teks, run = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 },
   children: [new TextRun({ text: teks, ...run })] });
-const sel = (teks, bold) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: teks, bold })] })] });
+const ABU = { type: ShadingType.CLEAR, fill: 'D9D9D9', color: 'auto' };
+const sel = (teks, bold) => new TableCell({ shading: bold ? ABU : undefined, children: [new Paragraph({ children: [new TextRun({ text: teks, bold })] })] });
 
 function sampul(fm) {
   const kolom = [['Versi', fm.versi], ['Tanggal', fm.tanggal], ['Status', fm.status],
@@ -42,6 +44,27 @@ function sampul(fm) {
         new TableRow({ children: kolom.map(([, v]) => sel(v)) })] }),
   ];
 }
+
+// shortcut: teks inline tanpa tautan/gambar (jadi teks biasa); upgrade bila draf butuh tautan.
+const buka = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const runs = (toks, st = {}) => toks.flatMap((k) =>
+  k.type === 'strong' ? runs(k.tokens, { ...st, bold: true })
+    : k.type === 'em' ? runs(k.tokens, { ...st, italics: true })
+      : k.type === 'codespan' ? [new TextRun({ ...st, text: buka(k.text), font: 'Consolas', size: 20, shading: ABU })]
+        : k.type === 'br' ? [new TextRun({ break: 1 })]
+          : k.tokens ? runs(k.tokens, st) : [new TextRun({ ...st, text: buka(k.text ?? k.raw) })]);
+const isiParagraf = (t) => new Paragraph({ children: runs(t.tokens) });
+
+let instansiDaftar = 0;
+function daftar(t, tingkat = 0, instance = ++instansiDaftar) {
+  return t.items.flatMap((it) => it.tokens.flatMap((k) =>
+    k.type === 'list' ? daftar(k, tingkat + 1)
+      : k.tokens ? [new Paragraph({ children: runs(k.tokens),
+        numbering: { reference: t.ordered ? 'nomor' : 'butir', level: Math.min(tingkat, 2), instance } })] : []));
+}
+
+const blokKode = (teks) => teks.split('\n').map((baris) => new Paragraph({ shading: ABU, spacing: { before: 0, after: 0, line: 240 },
+  children: [new TextRun({ text: baris, font: 'Consolas', size: 18 })] }));
 
 const TINGKAT = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
 
@@ -61,6 +84,7 @@ function pisahRiwayat(tokens) {
 
 function isi(tokens) {
   const out = [];
+  let awal = true, subSudah = false;
   let bab = '0', nomor = { Tabel: 0, Gambar: 0 }, tabelTertunda = null;
   const beri = (jenis, teks) => `${jenis} ${bab}.${++nomor[jenis]} ${teks}`;
   for (const t of tokens) {
@@ -69,7 +93,10 @@ function isi(tokens) {
       const m = t.depth === 1 ? t.text.match(/^Bab (\d+)/) : t.depth === 2 && bab.startsWith('L') ? t.text.match(/^(\w+) /) : null;
       if (t.depth === 1) { bab = m ? m[1] : 'L'; nomor = { Tabel: 0, Gambar: 0 }; }
       else if (m) { bab = m[1]; nomor = { Tabel: 0, Gambar: 0 }; }
-      out.push(new Paragraph({ heading: TINGKAT[t.depth - 1], children: [new TextRun(t.text)] }));
+      const pisah = !awal && (t.depth === 1 || (t.depth === 2 && subSudah));
+      if (t.depth === 1) subSudah = false; else if (t.depth === 2) subSudah = true;
+      awal = false;
+      out.push(new Paragraph({ heading: TINGKAT[t.depth - 1], pageBreakBefore: pisah, children: [new TextRun(t.text)] }));
     } else if (t.type === 'paragraph' && /^Tabel: /.test(t.text)) tabelTertunda = t.text.slice(7);
     else if (t.type === 'paragraph' && /^Gambar: /.test(t.text)) out.push(judul('JudulGambar', beri('Gambar', t.text.slice(8))));
     else if (t.type === 'table') {
@@ -77,20 +104,23 @@ function isi(tokens) {
       tabelTertunda = null;
       out.push(tabelMd(t));
     } else if (t.type === 'code' && t.lang === 'mermaid') out.push(para('[Gambar: tempat penanda]'));
-    else if (t.type === 'paragraph') out.push(para(t.text));
+    else if (t.type === 'code') out.push(...blokKode(t.text));
+    else if (t.type === 'list') out.push(...daftar(t));
+    else if (t.type === 'paragraph') out.push(isiParagraf(t));
   }
   return out;
 }
 
 const halamanAwal = (riwayat) => {
   const tabel = riwayat.find((t) => t.type === 'table');
-  const bagian = (nama, ...isiBagian) => [new Paragraph({ children: [new PageBreak()] }), tengah(nama, { bold: true, size: 28 }), ...isiBagian];
+  let pertama = true;
+  const bagian = (nama, ...isiBagian) => { const pisah = !pertama; pertama = false;
+    return [new Paragraph({ pageBreakBefore: pisah, alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: nama, bold: true, size: 28 })] }), ...isiBagian]; };
   return [
     ...bagian('Riwayat Perubahan', ...(tabel ? [tabelMd(tabel)] : [])),
     ...bagian('Daftar Isi', new TableOfContents('Daftar Isi', { hyperlink: true, headingStyleRange: '1-3' })),
     ...bagian('Daftar Tabel', new TableOfContents('Daftar Tabel', { hyperlink: true, stylesWithLevels: [new StyleLevel('Judul Tabel', 1)] })),
     ...bagian('Daftar Gambar', new TableOfContents('Daftar Gambar', { hyperlink: true, stylesWithLevels: [new StyleLevel('Judul Gambar', 1)] })),
-    new Paragraph({ children: [new PageBreak()] }),
   ];
 };
 
@@ -100,9 +130,32 @@ const [, , drafPath, keluaran] = process.argv;
 if (!drafPath || !keluaran) gagal('pemakaian: node render-docx.mjs <draf.md> <keluaran.docx>');
 const [fm, badan] = pisahFrontmatter(readFileSync(drafPath, 'utf8'));
 const [riwayat, sisa] = pisahRiwayat(marked.lexer(badan));
+const tingkatDaftar = [0, 1, 2].map((level) => ({ level, text: '%1.', alignment: AlignmentType.LEFT,
+  style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } } }));
+const kepala = new Header({ children: [new Paragraph({ children: [new TextRun({ text: `${fm.judul} — versi ${fm.versi}`, size: 18 })] })] });
+const kaki = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] });
+const halaman = (formatType) => ({ size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
+  ...(formatType ? { pageNumbers: { start: 1, formatType } } : {}) });
+const bagian = (format, children) => ({ properties: { page: halaman(format) }, headers: { default: kepala }, footers: { default: kaki }, children });
 const doc = new Document({
   features: { updateFields: true },
-  styles: { paragraphStyles: [gayaJudul('JudulTabel', 'Judul Tabel'), gayaJudul('JudulGambar', 'Judul Gambar')] },
-  sections: [{ children: [...sampul(fm), ...halamanAwal(riwayat), ...isi(sisa)] }],
+  styles: {
+    default: {
+      document: { run: { font: 'Arial', size: 22 }, paragraph: { spacing: { line: 276 } } },
+      heading1: { run: { font: 'Arial', size: 32, bold: true, color: '000000' } },
+      heading2: { run: { font: 'Arial', size: 26, bold: true, color: '000000' } },
+      heading3: { run: { font: 'Arial', size: 22, bold: true, color: '000000' } },
+    },
+    paragraphStyles: [gayaJudul('JudulTabel', 'Judul Tabel'), gayaJudul('JudulGambar', 'Judul Gambar')],
+  },
+  numbering: { config: [
+    { reference: 'butir', levels: tingkatDaftar.map((l) => ({ ...l, format: LevelFormat.BULLET, text: '•' })) },
+    { reference: 'nomor', levels: tingkatDaftar.map((l) => ({ ...l, format: LevelFormat.DECIMAL })) },
+  ] },
+  sections: [
+    { properties: { page: halaman() }, children: sampul(fm) },
+    bagian(NumberFormat.LOWER_ROMAN, halamanAwal(riwayat)),
+    bagian(NumberFormat.DECIMAL, isi(sisa)),
+  ],
 });
 writeFileSync(keluaran, await Packer.toBuffer(doc));

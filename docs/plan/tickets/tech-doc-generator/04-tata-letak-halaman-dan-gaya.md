@@ -1,9 +1,11 @@
 # 04 — Tata letak halaman dan gaya
 
 - **Tanggal:** 2026-12-09
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-09 · ss-skills@uncommitted
 - **Diblokir oleh:** 01 — Kerangka skrip dan perender minimal
 - **Sumber:** docs/spec/tech-doc-generator.md
+- **Catatan status:** Saran peninjauan: (1) [clean:function-size] `isi()` di render-docx.mjs menangani judul, penomoran, pemisah halaman, dan blok sekaligus; pecah bila bertambah. (2) [clean:duplication] reset `nomor = { Tabel: 0, Gambar: 0 }` ditulis tiga kali di `isi()`.
 
 ## Yang dibangun
 
