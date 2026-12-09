@@ -14,7 +14,7 @@ The document contains these parts in order. It has no closing chapter ("Penutup"
 | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi |
 | Bab 4 Keamanan | 4.1 Autentikasi dan Otorisasi, 4.2 Enkripsi Data |
 | Bab 5 Deployment dan Monitoring | 5.1 Lingkungan, 5.2 Logging |
-| Lampiran | A Rujukan Berkas yang Dibaca, B Istilah Penting, C Ketidaksesuaian Dokumentasi dan Batasan, D Kode dan Kueri Panjang |
+| Lampiran | A Istilah Penting |
 
 Title form in the draft:
 
@@ -22,7 +22,7 @@ Title form in the draft:
 # Bab 2 Arsitektur Sistem
 ## 2.1 Diagram Arsitektur
 # Lampiran
-## A Rujukan Berkas yang Dibaca
+## A Istilah Penting
 ```
 
 Look for 1.1 Latar Belakang and 1.2 Ruang Lingkup in this order: the repo's `README`, `docs/prd.md`, `docs/adr/`, and `GLOSSARY.md`.

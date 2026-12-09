@@ -19,7 +19,7 @@ The Author runs the `tech-doc-generator` skill in the project repository. The sk
 5. Stop at the Review Gate.
 6. After approval, render a timestamped docx with `render-docx.mjs`.
 
-The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, List of Tables, and List of Figures that Word fills, "Bab 1" to "Bab 5", and "Lampiran A" to "Lampiran D". The same skill will later also serve frontend (ADR 0001); this version is backend only.
+The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, List of Tables, and List of Figures that Word fills, "Bab 1" to "Bab 5", and "Lampiran A". The same skill will later also serve frontend (ADR 0001); this version is backend only.
 
 ## User Stories
 
@@ -40,7 +40,7 @@ The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, Li
 15. As an Author, I want to be asked to paste the content when the source is a private URL, so that the skill does not fail silently.
 16. As an Author, I want the skill to keep asking until the information is clear, so that no part is half correct.
 17. As a reader, I want a Section that does not apply to stay in the document with evidence, so that I know it is really absent, not missed.
-18. As a reader, I want Appendix A to list the repository files that were read, so that I can recheck the source of every statement.
+18. As a reader, I want Appendix A to hold the key terms (Istilah Penting), so that I know the vocabulary of the document.
 19. As a reader, I want all Technical Documents to use the same Chapters and Sections, so that I know where each piece of information is in any project.
 20. As a project owner, I want 1.1 "Latar Belakang" and 1.2 "Ruang Lingkup" taken from the `README`, PRD, ADRs, and project glossary, so that the reason for the application is recorded.
 21. As a developer, I want the architecture diagram, the Tech Stack in a table, and the data flow in Chapter 2, so that I quickly understand the shape of the system.
@@ -82,7 +82,7 @@ The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, Li
 
 1. **Flat frontmatter** (`key: value`, no nested lists) with the keys `title`, `app_name`, `description`, `author`, `organization`, `version`, `date`, `status`, `reviewed_by`. The keys `organization` and `reviewed_by` may be empty.
 2. **"Riwayat Perubahan"** is written in the draft as a markdown table under `# Riwayat Perubahan`, with the columns Versi, Tanggal, Perubahan, Disusun Oleh. The cover, Table of Contents, List of Tables, and List of Figures are not written in the draft; the renderer makes them from the frontmatter.
-3. **Heading numbers are written as they are**: `# Bab 2 Arsitektur Sistem`, `## 2.1 Diagram Arsitektur`, `# Lampiran`, `## A Rujukan Berkas yang Dibaca`. The renderer does not renumber headings.
+3. **Heading numbers are written as they are**: `# Bab 2 Arsitektur Sistem`, `## 2.1 Diagram Arsitektur`, `# Lampiran`, `## A Istilah Penting`. The renderer does not renumber headings.
 4. **A Table Caption** is written as a line `table: <caption>` directly above the table. **A Figure Caption** is written as a line `figure: <caption>` directly below the figure or Mermaid block. The renderer counts the number per Chapter (Tabel 3.2, Gambar 2.1), writes it in front of the caption, then gives that paragraph the style "Judul Tabel" or "Judul Gambar".
 5. **The List of Tables and the List of Figures** are style-based TOC fields (`\t "Judul Tabel"` and `\t "Judul Gambar"`). The Table of Contents is a TOC field for level 1-3 headings, so level 3 headings enter the list when the draft uses them. The document is set so that Word offers to update fields when it is opened.
 6. **Page breaks** are applied by the renderer from the heading level (R32) and are not written in the draft.
@@ -96,7 +96,7 @@ The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, Li
 - The Interim Draft has the fixed name `<slug>.md`; the docx is named `YYYYMMDD-HHmm-<slug>.docx` (R37, R39).
 - Re-composition raises the minor version and adds one "Riwayat Perubahan" row, with a summary of the changed parts shown at the Review Gate (R40).
 - A change requested at the Review Gate goes through `check-draft.mjs` again before it is shown again (R38).
-- Information given by the Author is not recorded in the Appendix; Appendix A holds only the repository files that were read (R17, R18).
+- The Appendix holds only A Istilah Penting (R18).
 
 ## Testing Decisions
 

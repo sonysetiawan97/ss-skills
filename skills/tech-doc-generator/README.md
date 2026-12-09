@@ -73,9 +73,9 @@ Urutan bagian dalam docx:
 | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi | Ditulis di draf |
 | Bab 4 Keamanan | 4.1 Autentikasi dan Otorisasi, 4.2 Enkripsi Data | Ditulis di draf |
 | Bab 5 Deployment dan Monitoring | 5.1 Lingkungan, 5.2 Logging | Ditulis di draf |
-| Lampiran | A Rujukan Berkas yang Dibaca, B Istilah Penting, C Ketidaksesuaian Dokumentasi dan Batasan, D Kode dan Kueri Panjang | Ditulis di draf |
+| Lampiran | A Istilah Penting | Ditulis di draf |
 
-Tidak ada bab penutup. Penempatan isi: alur bisnis, aturan status, dan *cache* di 2.3; port, variabel lingkungan, dan Docker di 5.1; metrik dan pemeriksaan kesehatan di 5.2. ERD memuat tabel milik layanan dan tabel yang dibaca, hanya kolom yang dipakai kode, dan dipecah per kelompok jika lebih dari sekitar 15 tabel. Lampiran A hanya memuat berkas repositori yang dibaca.
+Tidak ada bab penutup. Penempatan isi: alur bisnis, aturan status, dan *cache* di 2.3; port, variabel lingkungan, dan Docker di 5.1; metrik dan pemeriksaan kesehatan di 5.2. ERD memuat tabel milik layanan dan tabel yang dibaca, hanya kolom yang dipakai kode, dan dipecah per kelompok jika lebih dari sekitar 15 tabel.
 
 ## Format docx
 

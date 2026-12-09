@@ -51,14 +51,14 @@ Title rule: if one run produces more than one document, the Document Title gets 
 
 ### 3. Read Data Sources
 
-Follow the search order and ecosystem hints in `references/backend.md`. For an ecosystem not in the table, use the general search and note it for the final report. Record every repo file read for Appendix A.
+Follow the search order and ecosystem hints in `references/backend.md`. For an ecosystem not in the table, use the general search and note it for the final report.
 
 ### 4. Ask about what is not found
 
 For every part whose information is not found, ask the Author: "where can this be found?"
 
 - Answer "none": write that part as nonexistent, with evidence from the code.
-- A direct explanation, a readable local path, or a public URL: write from that information. Do not record the source in Appendix A (A lists only repo files read).
+- A direct explanation, a readable local path, or a public URL: write from that information.
 - A private URL (Google Docs, Confluence, internal GitLab): ask the Author to paste the content. Do not try to open it.
 - Unclear answer: keep asking until it is clear.
 
@@ -69,7 +69,7 @@ Write `docs/tech-doc/<slug>.md` following the Backend Template (`references/back
 - **Slug**: from the Document Title, lowercase, each run of characters other than letters and digits becomes one hyphen. Example: "Dokumen Teknis Billing API" becomes `dokumen-teknis-billing-api`.
 - **Flat frontmatter** (`key: value`): `title`, `app_name`, `description`, `author`, `organization`, `version`, `date`, `status`, `reviewed_by`. Set `version: 1.0`, `status: Draf`, and `reviewed_by` empty. `organization` is empty if none. Write `date` like "9 Desember 2026".
 - Start the body with `# Riwayat Perubahan`: a table with columns Versi, Tanggal, Perubahan, Disusun Oleh, one row (1.0). Do not write a cover or table of contents; the renderer builds them.
-- Write numbered titles as they are: `# Bab 2 Arsitektur Sistem`, `## 2.1 Diagram Arsitektur`, `# Lampiran`, `## A Rujukan Berkas yang Dibaca`. No closing chapter.
+- Write numbered titles as they are: `# Bab 2 Arsitektur Sistem`, `## 2.1 Diagram Arsitektur`, `# Lampiran`, `## A Istilah Penting`. No closing chapter.
 - A `table: <title>` line directly above every table. A `figure: <title>` line directly below every figure or ```` ```mermaid ```` block.
 - Open every Section with an introductory paragraph before any table or figure. Order: introduction, table or figure, explanatory paragraph.
 - A Section that does not apply is still written, with evidence. Extra Sections only at the end of a Chapter; note them for the final report.
