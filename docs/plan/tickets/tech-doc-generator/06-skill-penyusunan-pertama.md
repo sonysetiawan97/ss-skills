@@ -1,7 +1,8 @@
 # 06 — Skill: penyusunan pertama
 
 - **Tanggal:** 2026-12-09
-- **Status:** ready
+- **Status:** done · unverified: pembukaan docx di Microsoft Word; uji manual dilakukan oleh penulis skill sendiri (tanpa agen terpisah)
+- **Selesai:** 2026-12-09 · ss-skills@uncommitted
 - **Diblokir oleh:** 02 — Pemeriksa draf dan aturan bahasa; 03 — Judul tabel/gambar bernomor dan tiga daftar; 04 — Tata letak halaman dan gaya; 05 — Diagram Mermaid
 - **Sumber:** docs/spec/tech-doc-generator.md
 
@@ -36,10 +37,14 @@ Penyusun menjalankan skill `tech-doc-generator` di repo backend yang belum punya
 
 ## Kriteria penerimaan
 
-- [ ] `SKILL.md` memuat kesembilan langkah di atas berurutan, dengan Gerbang Tinjauan sebagai titik berhenti eksplisit sebelum render.
-- [ ] `SKILL.md` memuat aturan identitas rancu, aturan *slug* (huruf kecil; setiap rangkaian karakter selain huruf dan angka menjadi satu tanda hubung), dan pola nama docx ber-timestamp.
-- [ ] `SKILL.md` melarang menulis di luar `docs/tech-doc/` dan melarang menulis nilai rahasia.
-- [ ] `references/backend.md` memuat semua Bab, Subbab, dan Lampiran dari R23 dengan ejaan persis, tanpa Penutup.
-- [ ] Tabel ekosistem menyebut letak titik masuk, *router*, migrasi, *middleware*, dan konfigurasi untuk ketujuh ekosistem, serta jalur pencarian umum untuk ekosistem lain.
-- [ ] Uji coba pada repo backend contoh kecil (dibuat di direktori sementara, bukan di repo skill), dengan mengikuti `SKILL.md`, menghasilkan Draf Antara yang lolos `cek-draf.mjs` dan docx yang lolos render. Hasilnya dicatat di catatan status tiket.
-- [ ] Setelah uji coba, repo skill tidak berubah selain `node_modules` yang diabaikan.
+- [x] `SKILL.md` memuat kesembilan langkah di atas berurutan, dengan Gerbang Tinjauan sebagai titik berhenti eksplisit sebelum render.
+- [x] `SKILL.md` memuat aturan identitas rancu, aturan *slug* (huruf kecil; setiap rangkaian karakter selain huruf dan angka menjadi satu tanda hubung), dan pola nama docx ber-timestamp.
+- [x] `SKILL.md` melarang menulis di luar `docs/tech-doc/` dan melarang menulis nilai rahasia.
+- [x] `references/backend.md` memuat semua Bab, Subbab, dan Lampiran dari R23 dengan ejaan persis, tanpa Penutup.
+- [x] Tabel ekosistem menyebut letak titik masuk, *router*, migrasi, *middleware*, dan konfigurasi untuk ketujuh ekosistem, serta jalur pencarian umum untuk ekosistem lain.
+- [x] Uji coba pada repo backend contoh kecil (dibuat di direktori sementara, bukan di repo skill), dengan mengikuti `SKILL.md`, menghasilkan Draf Antara yang lolos `cek-draf.mjs` dan docx yang lolos render. Hasilnya dicatat di catatan status tiket.
+- [x] Setelah uji coba, repo skill tidak berubah selain `node_modules` yang diabaikan.
+
+## Catatan status
+
+- Uji coba 2026-12-09: repo Go contoh kecil di direktori sementara (README, `cmd/app/main.go`, migrasi, `.env` berisi nilai rahasia). Draf Antara ditulis mengikuti `SKILL.md`. `cek-draf.mjs` keluar 0 tanpa temuan. `render-docx.mjs` keluar 0 dan menghasilkan `20261209-1016-dokumen-teknis-layanan-catatan.docx` beserta `img/mermaid-1.png`. Nilai `.env` tidak muncul di docx. `git status` repo skill hanya menunjukkan `SKILL.md`, `references/backend.md`, dan tiket ini.
