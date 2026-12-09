@@ -2,182 +2,200 @@
 
 ## Problem
 
-Pengembang perlu menyusun Dokumen Teknis berbentuk docx untuk setiap proyek backend yang dikerjakannya. Dokumen itu harus bersusunan tetap, berbahasa Indonesia Ragam Baku, dan isinya benar menurut kode serta Sumber Data proyek. Belum ada skill yang menyusun dokumen semacam itu langsung dari repositori, sehingga susunan, ragam bahasa, judul tabel dan gambar, serta daftar isinya bergantung pada siapa yang menulis.
+Developers need to compose a Technical Document as a docx for every backend project they work on. The document must have a fixed structure, be written in Indonesian Standard Register, and be correct according to the project's code and Data Sources. No skill yet composes such a document directly from a repository, so structure, language register, table and figure captions, and the lists at the front depend on whoever writes it.
 
 ## Goals / Non-Goals
 
 **Goals**
 
-- Satu skill umum, `tech-doc-generator`, yang menyusun Dokumen Teknis untuk repositori backend proyek apa pun dan bahasa pemrograman apa pun (ADR 0001).
-- Keluaran berupa Draf Antara markdown yang ditinjau, lalu docx yang dirender dari draf itu.
-- Isi dokumen ditulis dalam Ragam Baku dan diperiksa otomatis sebelum ditinjau.
+- One general-purpose skill, `tech-doc-generator`, that composes a Technical Document for the backend repository of any project in any programming language (ADR 0001).
+- Output is an Interim Draft in markdown that gets reviewed, then a docx rendered from that draft.
+- Skill instructions and implementation are in English; only the generated document is Indonesian (ADR 0002).
+- Document content is written in Standard Register and checked automatically before review.
 
 **Non-Goals**
 
-- Templat frontend. Templat ini menyusul di skill yang sama, bukan di skill terpisah.
-- Satu dokumen gabungan untuk repo *full-stack* atau repo dengan banyak layanan.
-- Mengisi nomor halaman Daftar Isi, Daftar Tabel, dan Daftar Gambar tanpa Microsoft Word. Pembaruan *field* lewat LibreOffice ditunda.
-- Merender diagram lewat layanan daring.
-- Menulis ke basis data atau ke berkas repo yang didokumentasikan selain di `docs/tech-doc/`.
+- A frontend template. That template follows in the same skill, not in a separate skill.
+- A single combined document for a full-stack repository or a repository with many services.
+- Filling in page numbers of the List of Contents, List of Tables, and List of Figures without Microsoft Word. Updating fields through LibreOffice is deferred.
+- Rendering diagrams through an online service.
+- Writing to a database, or to repository files other than `docs/tech-doc/` in the documented repository.
 
 ## Users / Actors
 
-- **Penyusun**: orang yang menjalankan skill di repositori proyeknya; namanya tercantum di kolom "Disusun Oleh".
-- **Pembaca Utama**: pengembang internal, pengembang eksternal, dan pemilik proyek.
-- **Pembaca Sekunder**: pemangku kepentingan atau pengguna; dokumen tidak disesuaikan untuk mereka.
-- **Pemeriksa**: orang yang mengisi kolom "Diperiksa Oleh" secara manual setelah dokumen dirender.
+- **Author**: the person who runs the skill in their project repository; their name appears in the "Disusun Oleh" column.
+- **Primary Reader**: internal developers, external developers, and project owners.
+- **Secondary Reader**: stakeholders or users; the document is not tailored for them.
+- **Reviewer**: the person who fills in the "Diperiksa Oleh" column by hand after the document is rendered.
 
 ## Requirements
 
-### Berkas skill
+### Skill files
 
-1. Skill berada di `skills/tech-doc-generator/` dan terdiri atas `SKILL.md`, `references/backend.md`, `references/aturan-bahasa.md`, `references/padanan-istilah.md`, `scripts/render-docx.mjs`, `scripts/cek-draf.mjs`, dan `scripts/package.json`.
-2. Perender dan pemeriksa ditulis sekali dan dipakai ulang. Skill tidak membuat kode perender atau pemeriksa baru saat dijalankan.
-3. `scripts/package.json` memuat dependensi `docx` (docx-js) untuk membuat docx, `marked` untuk mengurai Draf Antara, dan `@mermaid-js/mermaid-cli` untuk merender diagram. Skill menjalankan `npm install` di `scripts/` hanya bila `node_modules` belum ada. `node_modules` tidak di-*commit*.
-4. Diagram ditulis sebagai blok Mermaid di Draf Antara dan dirender ke PNG dengan `@mermaid-js/mermaid-cli` memakai Chrome yang terpasang, tanpa mengunduh Chromium. Bila render gagal, blok Mermaid ditulis sebagai teks di docx dan kegagalan itu dicatat di laporan akhir. Layanan diagram daring tidak dipakai.
-5. Skill mendeteksi jenis repo lalu memuat berkas rujukan yang sesuai. Versi pertama hanya memuat `references/backend.md`.
-6. `references/backend.md` memuat Templat Backend, urutan pencarian Sumber Data yang umum, dan tabel petunjuk per ekosistem (Go, Node/TypeScript, Python, Java/Kotlin, PHP, Ruby, .NET) yang menunjukkan letak titik masuk, *router*, migrasi, *middleware*, dan konfigurasi. Ekosistem di luar tabel memakai pencarian umum dan dicatat di laporan akhir.
+1. The skill lives in `skills/tech-doc-generator/` and consists of `SKILL.md`, `references/backend.md`, `references/language-rules.md`, `references/term-equivalents.md`, `scripts/render-docx.mjs`, `scripts/check-draft.mjs`, and `scripts/package.json`.
+2. The renderer and the checker are written once and reused. The skill does not create new renderer or checker code when it runs.
+3. `scripts/package.json` lists the dependencies `docx` (docx-js) to build the docx, `marked` to parse the Interim Draft, and `@mermaid-js/mermaid-cli` to render diagrams. The skill runs `npm install` in `scripts/` only when `node_modules` does not exist. `node_modules` is not committed.
+4. Diagrams are written as Mermaid blocks in the Interim Draft and rendered to PNG with `@mermaid-js/mermaid-cli` using the installed Chrome, without downloading Chromium. If rendering fails, the Mermaid block is written as text in the docx and the failure is recorded in the final report. No online diagram service is used.
+5. The skill detects the repository kind and then loads the matching reference file. The first version loads only `references/backend.md`.
+6. `references/backend.md` holds the Backend Template, the common search order for Data Sources, and a per-ecosystem hint table (Go, Node/TypeScript, Python, Java/Kotlin, PHP, Ruby, .NET) that shows where to find the entry point, router, migrations, middleware, and configuration. An ecosystem outside the table uses the general search and is recorded in the final report.
 
-### Ringkasan Awal
+### Initial Summary
 
-7. Sebelum menyusun, skill menampilkan Ringkasan Awal: Penyusun, Judul Dokumen, nama aplikasi, organisasi, layanan yang didokumentasikan, Sumber Data, dan bagian yang informasinya belum ada.
-8. Penyusun diambil dari `git config user.name` dan `git config user.email`. Identitas dianggap rancu bila nama atau email kosong, atau nama berupa nama akun tanpa spasi; dalam keadaan itu skill bertanya kepada Penyusun sebelum menyusun.
-9. Judul Dokumen bawaan adalah "Dokumen Teknis Backend" dan dapat diganti menjadi "Dokumen Teknis <nama aplikasi>". Nama aplikasi diambil dari judul `README` atau nama repo, dan ditanyakan bila rancu.
-10. Organisasi bersifat opsional: ditanyakan di Ringkasan Awal dan tidak dicantumkan bila kosong.
-11. Bila skill mendeteksi lebih dari satu layanan backend, Penyusun memilih satu, beberapa, atau semua layanan. Setiap layanan yang dipilih menghasilkan satu Dokumen Teknis.
-12. Repo *full-stack* menghasilkan dokumen backend dan dokumen frontend yang saling merujuk; versi pertama hanya menghasilkan dokumen backend.
-13. Bila satu kali jalan menghasilkan lebih dari satu dokumen, Judul Dokumen diberi akhiran ": Backend" atau ": <layanan>". Bila hanya satu dokumen, judul dipakai apa adanya.
+7. Before composing, the skill shows the Initial Summary: Author, Document Title, application name, organization, services to document, Data Sources, and sections whose information is missing.
+8. The Author is taken from `git config user.name` and `git config user.email`. The identity is ambiguous when the name or email is empty, or the name is an account name without a space; in that case the skill asks the Author before composing.
+9. The default Document Title is "Dokumen Teknis Backend" and may be changed to "Dokumen Teknis <application name>". The application name is taken from the `README` title or the repository name, and is asked about when ambiguous.
+10. Organization is optional: it is asked about in the Initial Summary and left out when empty.
+11. When the skill detects more than one backend service, the Author chooses one, several, or all services. Each chosen service produces one Technical Document.
+12. A full-stack repository produces a backend document and a frontend document that refer to each other; the first version produces only the backend document.
+13. When one run produces more than one document, the Document Title gets the suffix ": Backend" or ": <service>". When there is only one document, the title is used as is.
 
-### Sumber Data
+### Data Sources
 
-14. Skill membaca repo dalam mode baca saja. Basis data langsung dan repo saudara hanya dibaca bila Penyusun memberikan aksesnya.
-15. Nilai rahasia (isi `.env`, kata sandi, token) tidak pernah ditulis ke dokumen; yang ditulis hanya nama variabelnya.
-16. Isi 1.1 Latar Belakang dan 1.2 Ruang Lingkup dicari berurutan di `README`, `docs/prd.md`, `docs/adr/`, dan `GLOSSARY.md` repo yang didokumentasikan.
-17. Bila informasi untuk sebuah bagian tidak ditemukan, skill bertanya "di mana bisa dicari?":
-    - Bila jawabannya tidak ada, bagian itu ditulis sebagai tidak ada beserta buktinya dari kode (lihat R25).
-    - Bila Penyusun memberi penjelasan langsung, path lokal yang bisa dibaca *host*, atau URL publik, bagian itu ditulis berdasarkan keterangan tersebut dan sumbernya tidak dicatat di Lampiran.
-    - Untuk URL privat (Google Docs, Confluence, GitLab internal), skill meminta Penyusun menempelkan isinya.
-    - Bila keterangan belum jelas, skill terus bertanya sampai jelas.
-18. Setiap berkas repo yang dibaca untuk mengisi dokumen dicatat di Lampiran A.
+14. The skill reads the repository in read-only mode. A live database and sibling repositories are read only when the Author grants access.
+15. Secret values (contents of `.env`, passwords, tokens) are never written to the document; only the variable names are written.
+16. The content of 1.1 Latar Belakang and 1.2 Ruang Lingkup is searched in order in the `README`, `docs/prd.md`, `docs/adr/`, and `GLOSSARY.md` of the documented repository.
+17. When information for a section is not found, the skill asks "where can it be found?":
+    - If the answer is that it does not exist, the section is written as nonexistent together with evidence from the code (see R25).
+    - If the Author gives a direct explanation, a local path the host can read, or a public URL, the section is written from that information and the source is not recorded in Appendix A.
+    - For a private URL (Google Docs, Confluence, internal GitLab), the skill asks the Author to paste the content.
+    - If the information is still unclear, the skill keeps asking until it is clear.
+18. Every repository file read to fill the document is recorded in Appendix A.
 
-### Bahasa
+### Language
 
-19. Draf Antara ditulis dalam Ragam Baku menurut aturan di `references/aturan-bahasa.md`:
-    1. Ejaan mengikuti EYD Edisi V dan kata baku mengikuti KBBI VI daring.
-    2. Tidak ada saya, kami, kita, atau Anda. Kata ganti orang pertama diganti "pengembang" atau kalimat tanpa subjek orang. Pembaca disebut "pembaca" atau "tim teknis".
-    3. Kalimat aktif, paling banyak 25 kata, satu gagasan per kalimat.
-    4. Nama berkas, fungsi, tabel, variabel, dan endpoint ditulis `monospace` apa adanya, tidak diterjemahkan dan tidak dimiringkan.
-    5. Angka memakai titik sebagai pemisah ribuan (10.000), satuan ditulis lengkap (60 detik), dan tanggal ditulis "8 Desember 2026".
-    6. Istilah asing pada judul Bab dan Subbab tidak dimiringkan; di isi dimiringkan.
-20. `references/padanan-istilah.md` memuat empat kelompok:
-    - **Wajib diganti dengan padanan**: galat (*error*), berkas (*file*), direktori (*folder*), nilai bawaan (*default*), batas waktu (*timeout*), permintaan (*request*), kueri (*query*), basis data (*database*), unggah (*upload*), unduh (*download*), tautan (*link*), pengguna (*user*), pengaturan (*setting*), lingkungan (*environment*), kode sumber (*source code*), pustaka (*library*), kata sandi (*password*), tepercaya (*trusted*), batas permintaan (*rate limit*).
-    - **Istilah tetap, ditulis asing dan miring**: *tech stack*, *deployment*, *monitoring*, *logging*, *middleware*, *endpoint*, *handler*, *router*, *payload*, *hash*, *frontmatter*, *container*, *framework*, *input*, *output*, *email*, *online*, *offline*, *connection pool*, *proxy*, *real-time*, *cache*, *server*, *field*. Padanannya tidak dipakai.
-    - **Diserap, ditulis tegak**: API, ERD, JSON, HTTP, URL, log, token, sesi, enkripsi, autentikasi, otorisasi, repositori, dependensi, respons, integrasi, migrasi, indeks.
-    - **Tidak baku → baku**: aktifitas → aktivitas, analisa → analisis, resiko → risiko, praktek → praktik, merubah → mengubah, ijin → izin, sistim → sistem, standarisasi → standardisasi, antar muka → antarmuka, dimana (sebagai penghubung) → tempat/yang, sub bab → subbab.
-21. `scripts/cek-draf.mjs` memindai Draf Antara di luar blok kode dan melaporkan setiap temuan dalam bentuk `baris: masalah: saran`. Yang diperiksa:
-    - kata yang wajib diganti dan padanan dari istilah tetap (R20)
-    - kata tidak baku
-    - kata ganti orang pertama
-    - kalimat lebih dari 25 kata
-    - tabel atau gambar tanpa judul
-    - Subbab tanpa paragraf pendahuluan sebelum tabel atau gambar pertamanya
-22. Draf Antara harus bersih menurut `cek-draf.mjs` sebelum Gerbang Tinjauan. Temuan yang dibiarkan harus disertai alasan yang ditampilkan di Gerbang Tinjauan.
+19. The Interim Draft is written in Standard Register according to the rules in `references/language-rules.md`:
+    1. Spelling follows EYD Edisi V and standard words follow KBBI VI online.
+    2. No saya, kami, kita, or Anda. First-person pronouns are replaced with "pengembang" or a sentence without a personal subject. The reader is called "pembaca" or "tim teknis".
+    3. Active sentences, at most 25 words, one idea per sentence.
+    4. File, function, table, variable, and endpoint names are written in `monospace` as they are, not translated and not italicized.
+    5. Numbers use a period as thousands separator (10.000), units are written in full (60 detik), and dates are written "8 Desember 2026".
+    6. Foreign terms in Chapter and Section headings are not italicized; in body text they are italicized.
+20. `references/term-equivalents.md` holds four groups (section headings, column names, and explanations are English; the word entries stay Indonesian):
+    - **Mandatory replacement with an equivalent**: galat (*error*), berkas (*file*), direktori (*folder*), nilai bawaan (*default*), batas waktu (*timeout*), permintaan (*request*), kueri (*query*), basis data (*database*), unggah (*upload*), unduh (*download*), tautan (*link*), pengguna (*user*), pengaturan (*setting*), lingkungan (*environment*), kode sumber (*source code*), pustaka (*library*), kata sandi (*password*), tepercaya (*trusted*), batas permintaan (*rate limit*).
+    - **Fixed terms, written in the foreign form and italicized**: *tech stack*, *deployment*, *monitoring*, *logging*, *middleware*, *endpoint*, *handler*, *router*, *payload*, *hash*, *frontmatter*, *container*, *framework*, *input*, *output*, *email*, *online*, *offline*, *connection pool*, *proxy*, *real-time*, *cache*, *server*, *field*. Their equivalents are not used.
+    - **Absorbed, written upright**: API, ERD, JSON, HTTP, URL, log, token, sesi, enkripsi, autentikasi, otorisasi, repositori, dependensi, respons, integrasi, migrasi, indeks.
+    - **Non-standard to standard**: aktifitas → aktivitas, analisa → analisis, resiko → risiko, praktek → praktik, merubah → mengubah, ijin → izin, sistim → sistem, standarisasi → standardisasi, antar muka → antarmuka, dimana (as a conjunction) → tempat/yang, sub bab → subbab.
+21. `scripts/check-draft.mjs` scans the Interim Draft outside code blocks and reports each finding in the form `line: problem: suggestion`. It checks:
+    - words that must be replaced and equivalents of fixed terms (R20)
+    - non-standard words
+    - first-person pronouns
+    - sentences longer than 25 words
+    - a table or figure without a caption
+    - a Section without an introductory paragraph before its first table or figure
+22. The Interim Draft must be clean according to `check-draft.mjs` before the Review Gate. A finding that is left in place must come with a reason shown at the Review Gate.
 
-### Templat Backend
+### Backend Template
 
-23. Dokumen memuat, berurutan, bagian minimum berikut:
+23. The document contains, in order, at least the following parts (headings are Indonesian output):
 
-    | Bagian | Isi |
+    | Part | Content |
     |---|---|
-    | Halaman awal | Sampul, Riwayat Perubahan, Daftar Isi, Daftar Tabel, Daftar Gambar |
+    | Front pages | Cover, Riwayat Perubahan, Daftar Isi, Daftar Tabel, Daftar Gambar |
     | Bab 1 Pendahuluan | 1.1 Latar Belakang, 1.2 Ruang Lingkup |
-    | Bab 2 Arsitektur Sistem | 2.1 Diagram Arsitektur (diagram), 2.2 Tech Stack (tabel), 2.3 Aliran Data |
+    | Bab 2 Arsitektur Sistem | 2.1 Diagram Arsitektur (diagram), 2.2 Tech Stack (table), 2.3 Aliran Data |
     | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi |
     | Bab 4 Keamanan | 4.1 Autentikasi dan Otorisasi, 4.2 Enkripsi Data |
     | Bab 5 Deployment dan Monitoring | 5.1 Lingkungan, 5.2 Logging |
     | Lampiran | A Rujukan Berkas yang Dibaca, B Istilah Penting, C Ketidaksesuaian Dokumentasi dan Batasan, D Kode dan Kueri Panjang |
 
-    Dokumen tidak memuat Penutup.
-24. Skill boleh menambah Subbab di akhir sebuah Bab bila ada isi yang tidak muat di Subbab tetap, misalnya rantai *middleware*, CORS, dan batas permintaan di Bab 4. Subbab tambahan dinomori sesudah Subbab tetap dan disebut di laporan akhir.
-25. Subbab yang tidak berlaku tetap ditulis: satu paragraf menyatakan hal itu tidak ada beserta buktinya dari kode, misalnya "semua endpoint publik; tidak ada *middleware* autentikasi di `router.go`".
-26. Isi ditempatkan sebagai berikut:
-    - alur bisnis, aturan status, dan *cache* di 2.3 Aliran Data
-    - port, variabel lingkungan, dan Docker di 5.1 Lingkungan
-    - metrik dan *health* di 5.2 Logging
-27. 3.1 Desain Basis Data memuat ERD dari tabel milik layanan (dari migrasi) dan tabel yang dibaca layanan, hanya dengan kolom yang dipakai kode. ERD disusun dari migrasi dan kueri di kode, tanpa akses basis data. ERD yang lebih dari sekitar 15 tabel dipecah per kelompok.
-28. Sampul memuat:
-    - Judul Dokumen dan nama aplikasi
-    - satu baris deskripsi
-    - "Disusun oleh <Penyusun>" dan organisasi bila ada
-    - baris "untuk Pengembang dan Pemilik Proyek"
-    - tabel Versi, Tanggal, Status, Disusun Oleh, Diperiksa Oleh
-29. Riwayat Perubahan berupa tabel Versi, Tanggal, Perubahan, Disusun Oleh, dengan satu baris per penyusunan.
+    The document has no closing chapter ("Penutup").
+24. The skill may add Sections at the end of a Chapter when there is content that does not fit the fixed Sections, for example the middleware chain, CORS, and rate limit in Bab 4. Added Sections are numbered after the fixed Sections and named in the final report.
+25. A Section that does not apply is still written: one paragraph states that the thing does not exist together with evidence from the code, for example "semua endpoint publik; tidak ada *middleware* autentikasi di `router.go`".
+26. Content is placed as follows:
+    - business flow, state rules, and cache in 2.3 Aliran Data
+    - ports, environment variables, and Docker in 5.1 Lingkungan
+    - metrics and health in 5.2 Logging
+27. 3.1 Desain Basis Data holds the ERD of tables owned by the service (from migrations) and tables read by the service, with only the columns the code uses. The ERD is composed from migrations and queries in the code, without database access. An ERD of more than about 15 tables is split by group.
+28. The cover holds:
+    - the Document Title and application name
+    - a one-line description
+    - "Disusun oleh <Author>" and the organization when present
+    - the line "untuk Pengembang dan Pemilik Proyek"
+    - a table of Versi, Tanggal, Status, Disusun Oleh, Diperiksa Oleh
+29. Riwayat Perubahan is a table of Versi, Tanggal, Perubahan, Disusun Oleh, with one row per composition.
 
-### Tata letak docx
+### docx layout
 
-30. Setiap tabel diberi Judul Tabel di atasnya dan setiap gambar atau diagram diberi Judul Gambar di bawahnya. Penomoran per Bab (Tabel 3.2, Gambar 2.1), dan semuanya terdaftar di Daftar Tabel atau Daftar Gambar.
-31. Isi setiap Subbab berurutan: paragraf pendahuluan, lalu tabel atau gambar, lalu paragraf keterangan yang menjelaskannya.
-32. Setiap Bab dan Subbab dimulai di halaman baru, kecuali Subbab pertama yang langsung menyambung judul Babnya. Setiap bagian halaman awal dan setiap Lampiran juga dimulai di halaman baru.
-33. Judul Bab dan Subbab memakai huruf kapital di awal tiap kata kecuali kata tugas. Judul tingkat ketiga ke bawah memakai huruf kapital di awal saja.
-34. Gaya: kertas A4, Arial 11, spasi 1,15, margin 2,54 cm. Judul Bab 16 pt tebal, judul Subbab 13 pt tebal. Kode memakai Consolas 9 berlatar abu-abu, dan kepala tabel berlatar abu-abu.
-35. Penomoran halaman: sampul tanpa nomor, Riwayat Perubahan sampai Daftar Gambar memakai angka Romawi kecil, Bab dan Lampiran memakai angka Arab mulai dari 1. Kepala halaman memuat Judul Dokumen dan versi.
-36. Daftar Isi, Daftar Tabel, dan Daftar Gambar ditulis sebagai *field* Word yang diisi saat berkas dibuka di Microsoft Word.
+30. Every table gets a Table Caption above it and every figure or diagram gets a Figure Caption below it. Numbering is per Chapter (Tabel 3.2, Gambar 2.1), and all of them are listed in the List of Tables or List of Figures.
+31. The content of every Section is in order: introductory paragraph, then table or figure, then an explanatory paragraph that describes it.
+32. Every Chapter and Section starts on a new page, except the first Section, which continues directly after its Chapter heading. Every front-page part and every Appendix also starts on a new page.
+33. Chapter and Section headings capitalize the first letter of each word except function words. Headings of the third level and below capitalize only the first letter.
+34. Style: A4 paper, Arial 11, line spacing 1.15, margins 2.54 cm. Chapter heading 16 pt bold, Section heading 13 pt bold. Code uses Consolas 9 on a gray background, and table headers have a gray background.
+35. Page numbering: the cover has no number, Riwayat Perubahan through Daftar Gambar use lowercase Roman numerals, Chapters and Appendices use Arabic numerals starting at 1. The page header holds the Document Title and version.
+36. Daftar Isi, Daftar Tabel, and Daftar Gambar are written as Word fields that are filled when the file is opened in Microsoft Word.
 
-### Alur dan keluaran
+### Flow and output
 
-37. Draf Antara disimpan di `docs/tech-doc/<slug>.md` dan gambar di `docs/tech-doc/img/`. `<slug>` diturunkan dari Judul Dokumen: huruf kecil, dan setiap rangkaian karakter selain huruf dan angka menjadi satu tanda hubung. Nama Draf Antara tidak berubah antarpenyusunan.
-38. Gerbang Tinjauan: setelah Draf Antara bersih, skill berhenti, menampilkan path draf, dan merender docx hanya setelah Penyusun menyetujuinya. Bila Penyusun meminta perubahan, skill mengubah Draf Antara, menjalankan `cek-draf.mjs` lagi, lalu kembali ke Gerbang Tinjauan.
-39. Docx disimpan di `docs/tech-doc/YYYYMMDD-HHmm-<slug>.docx` pada setiap render. Render sebelumnya tidak ditimpa.
-40. Versi disimpan di *frontmatter* Draf Antara. Penyusunan pertama bernilai 1.0. Setiap penyusunan ulang:
-    - memperbarui Draf Antara yang ada
-    - menaikkan versi minor (1.0 → 1.1)
-    - menambah satu baris Riwayat Perubahan berisi ringkasan bagian yang berubah, yang ditampilkan di Gerbang Tinjauan untuk disetujui
-41. Status bawaan adalah "Draf". Kolom "Diperiksa Oleh" dibiarkan kosong.
-42. Laporan akhir memuat:
-    - path keluaran
-    - Subbab tambahan
-    - ekosistem yang tidak dikenal
-    - diagram yang gagal dirender
-    - temuan `cek-draf.mjs` yang dibiarkan beserta alasannya
+37. The Interim Draft is saved at `docs/tech-doc/<slug>.md` and images in `docs/tech-doc/img/`. `<slug>` is derived from the Document Title: lowercase, and every run of characters other than letters and digits becomes one hyphen. The Interim Draft name does not change between compositions.
+38. Review Gate: after the Interim Draft is clean, the skill stops, shows the draft path, and renders the docx only after the Author approves. If the Author asks for a change, the skill changes the Interim Draft, runs `check-draft.mjs` again, then returns to the Review Gate.
+39. The docx is saved at `docs/tech-doc/YYYYMMDD-HHmm-<slug>.docx` on every render. Earlier renders are not overwritten.
+40. The version is stored in the Interim Draft frontmatter. The first composition has the value 1.0. Every re-composition:
+    - updates the existing Interim Draft
+    - raises the minor version (1.0 → 1.1)
+    - adds one Riwayat Perubahan row with a summary of the sections that changed, shown at the Review Gate for approval
+41. The default status is "Draf". The "Diperiksa Oleh" column is left empty.
+42. The final report holds:
+    - output paths
+    - added Sections
+    - unknown ecosystems
+    - diagrams that failed to render
+    - `check-draft.mjs` findings that were left in place, with reasons
+
+### Language split (English implementation, Indonesian output)
+
+43. Everything except the generated document is written in English: `SKILL.md`, instructions in `references/`, all of `scripts/` (identifiers, comments, CLI messages, test names, fixture file names), `GLOSSARY.md`, ADRs, PRD, spec, and plan. The folder `acuan/` is unchanged. See ADR 0002.
+44. Files are renamed: `scripts/cek-draf.mjs` to `scripts/check-draft.mjs` (and its test file), `references/aturan-bahasa.md` to `references/language-rules.md`, `references/padanan-istilah.md` to `references/term-equivalents.md`. All cross-references are updated.
+45. Interim Draft syntax is English; its content stays Indonesian. Frontmatter keys: `title`, `app_name`, `description`, `author`, `organization`, `version`, `date`, `status`, `reviewed_by`. Line markers: `table:` and `figure:`. Chapter and Section headings (`# Bab 2 ...`, `# Riwayat Perubahan`, `# Lampiran`) remain Indonesian content.
+46. Indonesian output labels used by the renderer and checker (cover labels, "Daftar Isi", "Bab", table column names, and similar) live in one named constant, not as scattered string literals.
+47. Conversation with the Author (Initial Summary, Review Gate, final report) follows the user's language. The Interim Draft and docx are always Indonesian Standard Register.
+48. In `references/term-equivalents.md`, section headings, column names, and explanations are English; the Indonesian word entries are unchanged. `check-draft.mjs` parses the English headings.
+49. There is no compatibility layer for old drafts. `check-draft.mjs` rejects old Indonesian frontmatter keys with a message naming the English replacement. The re-composition step in `SKILL.md` tells the agent to migrate the keys once.
+50. Behavior does not change. The refactor is verified by the test suite run before and after, and by comparing the text of `document.xml` from a docx rendered from `contoh.md` before and after.
 
 ## Acceptance Criteria
 
-1. Pada repo backend Go, skill menampilkan Ringkasan Awal lengkap (R7) sebelum ada berkas apa pun di `docs/tech-doc/`.
-2. Bila `git config user.name` kosong, skill menanyakan identitas Penyusun sebelum menulis Draf Antara.
-3. Bila repo memuat dua layanan backend dan Penyusun memilih "semua", skill menghasilkan dua Draf Antara dengan judul berakhiran ": <layanan>".
-4. Judul Bab dan Subbab di Draf Antara sesuai urutan dan ejaan R23; Subbab tambahan hanya muncul sesudah Subbab tetap dan tercantum di laporan akhir.
-5. Pada repo tanpa autentikasi, 4.1 Autentikasi dan Otorisasi tetap ada dan berisi pernyataan tidak ada beserta bukti berkasnya.
-6. Pada repo dengan `.env` berisi nilai, tidak ada satu pun nilai dari `.env` yang muncul di Draf Antara maupun docx.
-7. Bila informasi Bab 5 tidak ditemukan, skill bertanya "di mana bisa dicari?" sebelum menulis Bab 5. Keterangan yang diberikan Penyusun tidak muncul di Lampiran A.
-8. Pada draf uji yang memuat "saya", "file", "kerangka kerja", "resiko", kalimat 30 kata, tabel tanpa judul, dan Subbab yang langsung dibuka dengan tabel, `cek-draf.mjs` melaporkan ketujuh temuan dengan nomor barisnya. Pada draf yang bersih, skrip tidak melaporkan apa pun.
-9. Skill tidak merender docx sebelum Penyusun menyetujui di Gerbang Tinjauan.
-10. Saat docx dibuka di Microsoft Word dan *field* diperbarui, Daftar Isi, Daftar Tabel, dan Daftar Gambar terisi dengan nomor halaman, dan setiap tabel serta gambar di isi muncul di daftarnya.
-11. Di docx, judul tabel berada di atas tabel dan judul gambar di bawah gambar, dengan nomor per Bab.
-12. Di docx, Bab 2 dan 2.1 berada di halaman yang sama, sedangkan 2.2 dimulai di halaman baru.
-13. Di docx, sampul tidak bernomor halaman, halaman awal bernomor Romawi kecil, dan Bab 1 dimulai di halaman 1.
-14. Pada penyusunan kedua, Draf Antara tetap di path yang sama, versi menjadi 1.1, Riwayat Perubahan bertambah satu baris, dan docx baru ber-timestamp dibuat tanpa menghapus docx sebelumnya.
-15. Bila Chrome tidak bisa dipakai mermaid-cli, docx tetap dirender dengan blok Mermaid sebagai teks dan laporan akhir menyebut diagram yang gagal.
-16. Pada jalan pertama `npm install` dijalankan di `scripts/`; pada jalan kedua tidak dijalankan lagi.
-17. Setelah skill dijalankan, `git status` di repo skill tidak menunjukkan perubahan pada `scripts/` selain `node_modules` yang diabaikan.
+1. On a Go backend repository, the skill shows a complete Initial Summary (R7) before any file exists in `docs/tech-doc/`.
+2. When `git config user.name` is empty, the skill asks for the Author's identity before writing the Interim Draft.
+3. When the repository holds two backend services and the Author chooses "all", the skill produces two Interim Drafts with titles ending in ": <service>".
+4. Chapter and Section headings in the Interim Draft match the order and spelling of R23; added Sections appear only after the fixed Sections and are listed in the final report.
+5. On a repository without authentication, 4.1 Autentikasi dan Otorisasi is still present and holds a statement that it does not exist, with file evidence.
+6. On a repository with a `.env` that holds values, no value from `.env` appears in the Interim Draft or the docx.
+7. When Bab 5 information is not found, the skill asks "where can it be found?" before writing Bab 5. Information given by the Author does not appear in Appendix A.
+8. On a test draft that holds "saya", "file", "kerangka kerja", "resiko", a 30-word sentence, a table without a caption, and a Section that opens directly with a table, `check-draft.mjs` reports all seven findings with their line numbers. On a clean draft, the script reports nothing.
+9. The skill does not render a docx before the Author approves at the Review Gate.
+10. When the docx is opened in Microsoft Word and the fields are updated, Daftar Isi, Daftar Tabel, and Daftar Gambar are filled with page numbers, and every table and figure in the body appears in its list.
+11. In the docx, a table caption is above the table and a figure caption is below the figure, numbered per Chapter.
+12. In the docx, Bab 2 and 2.1 are on the same page, while 2.2 starts on a new page.
+13. In the docx, the cover has no page number, the front pages are numbered with lowercase Roman numerals, and Bab 1 starts on page 1.
+14. On the second composition, the Interim Draft stays at the same path, the version becomes 1.1, Riwayat Perubahan gains one row, and a new timestamped docx is created without deleting the earlier docx.
+15. When Chrome cannot be used by mermaid-cli, the docx is still rendered with the Mermaid block as text and the final report names the failed diagram.
+16. On the first run `npm install` runs in `scripts/`; on the second run it does not run again.
+17. After the skill runs, `git status` in the skill repository shows no change to `scripts/` other than the ignored `node_modules`.
+18. After the refactor, no file outside `acuan/` and the Indonesian output (draft content, docx, label constant, word entries in `term-equivalents.md`) contains Indonesian prose or identifiers.
+19. A draft with the old key `judul:` makes `check-draft.mjs` exit 1 with a finding that names `title`.
+20. The text of `document.xml` from `contoh.md` rendered after the refactor equals the text rendered before it, except for the English-named keys in the input.
+21. The test suite passes before and after the refactor.
 
 ## Constraints / Assumptions
 
-- Lingkungan saat sesi grilling (9 Desember 2026): `node` tersedia; `pandoc`, LibreOffice, `python-docx`, Graphviz, dan `mmdc` tidak terpasang; Google Chrome terpasang.
-- Daftar isi berbasis *field* hanya terisi di Microsoft Word. Google Docs dan pratinjau macOS menampilkannya kosong.
-- Skill dijalankan di repo proyek yang didokumentasikan, sehingga Judul Dokumen kembar antarproyek tidak menjadi masalah.
-- Gaya penulisan meniru `acuan/dokumen-teknis-backend.docx.md`. Folder `acuan/` tidak di-*commit*.
-- Asumsi yang belum dibuktikan dan harus diuji saat implementasi:
-  - mermaid-cli dapat memakai Chrome lokal
-  - daftar kata baku di R20 sesuai KBBI VI daring
+- Environment during the grilling session (9 December 2026): `node` is available; `pandoc`, LibreOffice, `python-docx`, Graphviz, and `mmdc` are not installed; Google Chrome is installed.
+- Field-based tables of contents are filled only in Microsoft Word. Google Docs and macOS preview show them empty.
+- The skill runs in the documented project's repository, so identical Document Titles across projects are not a problem.
+- The writing style imitates `acuan/dokumen-teknis-backend.docx.md`. The folder `acuan/` is not committed.
+- Unproven assumptions that must be tested during implementation:
+  - mermaid-cli can use the local Chrome
+  - the standard-word list in R20 matches KBBI VI online
+- Frontmatter key names other than `title`, `app_name`, `author`, and `reviewed_by` (R45) were derived by direct translation, not stated in the session; confirm them before implementation.
 
 ## Companion Docs
 
-Tidak ada. Repo ini adalah repo skill: tidak ada migrasi, skema, *router*, maupun halaman, jadi `schemas.md`, `api-list.md`, dan `page-routes.md` tidak berlaku.
+None. This is a skill repository: there are no migrations, schemas, routers, or pages, so `schemas.md`, `api-list.md`, and `page-routes.md` do not apply.
 
 ## Changelog
 
 <!-- newest first -->
 
-- **2026-12-09** — R3: `@mermaid-js/mermaid-cli` ditambahkan sebagai dependensi ketiga, karena render Mermaid dilakukan di perender. Asumsi dukungan daftar per label di docx-js dihapus: docx 9.16.2 terbukti mendukung *field* TOC berbasis gaya (`\t`) yang dipakai spec.
-- **2026-12-09** — R38: permintaan perubahan di Gerbang Tinjauan kembali ke `cek-draf.mjs` lalu ke Gerbang Tinjauan; contoh Subbab tambahan di R24 disetujui. Dikonfirmasi Penyusun setelah tinjauan PRD.
-- **2026-12-09** — PRD pertama untuk skill `tech-doc-generator` (Templat Backend), disintesis dari sesi grilling yang sama dengan `GLOSSARY.md` dan ADR 0001. Tanpa companion karena repo ini repo skill.
+- **2026-12-09** — Added R43-R50 and AC18-AC21 (English implementation, Indonesian output; ADR 0002), renamed script and reference files in R1, R19-R22, R38, R42, AC8, and translated the whole PRD to English using the `GLOSSARY.md` terms. Output labels and Indonesian word entries are kept as quoted literals.
+- **2026-12-09** — R3: `@mermaid-js/mermaid-cli` was added as the third dependency, because Mermaid rendering happens in the renderer. The assumption about per-label list support in docx-js was removed: docx 9.16.2 is proven to support style-based TOC fields (`\t`) used by the spec.
+- **2026-12-09** — R38: a change request at the Review Gate returns to `check-draft.mjs` and then to the Review Gate; the example added Section in R24 was approved. Confirmed by the Author after PRD review.
+- **2026-12-09** — First PRD for the `tech-doc-generator` skill (Backend Template), synthesized from the same grilling session as `GLOSSARY.md` and ADR 0001. No companions because this is a skill repository.
