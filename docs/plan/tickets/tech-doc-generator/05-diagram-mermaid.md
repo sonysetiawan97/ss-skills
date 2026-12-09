@@ -1,9 +1,10 @@
 # 05 — Diagram Mermaid
 
 - **Tanggal:** 2026-12-09
-- **Status:** ready
+- **Status:** done
 - **Diblokir oleh:** 03 — Judul tabel/gambar bernomor dan tiga daftar
 - **Sumber:** docs/spec/tech-doc-generator.md
+- **Selesai:** 2026-12-09 · /Volumes/workspace/ss/skills/ss-skills@uncommitted
 
 ## Yang dibangun
 
@@ -21,3 +22,10 @@ Tiket ini juga membuktikan asumsi bahwa mermaid-cli bisa memakai Chrome lokal di
 - [ ] Gambar yang dirender masuk Daftar Gambar lewat gaya "Judul Gambar".
 - [ ] `npm install` dengan `PUPPETEER_SKIP_DOWNLOAD=true` tidak mengunduh Chromium.
 - [ ] `node --test` mencakup jalur gagal; jalur berhasil diuji bila Chrome tersedia dan dilewati dengan pesan jelas bila tidak.
+
+## Catatan status
+
+- Asumsi terbukti: `@mermaid-js/mermaid-cli` (mmdc) memakai Google Chrome lokal di macOS lewat `executablePath` di berkas konfigurasi Puppeteer; `npm install` dengan `PUPPETEER_SKIP_DOWNLOAD=true` tidak mengunduh Chromium.
+- Uji `node --test`: 15 lulus, 0 gagal, 0 dilewati (Chrome tersedia).
+- Saran review (clean:function-size) render-docx.mjs `mermaid()`: fungsi mencampur pengecekan prasyarat, penulisan berkas sementara, dan pemanggilan mmdc; pertimbangkan memecah bila bertambah.
+- Saran review (clean:duplication) `CHROME_BAWAAN`/`chrome()` dan `PNG` fixture tidak diduplikasi, tetapi path Chrome bawaan diulang di render.test.mjs; ambil dari satu sumber bila berubah.

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { readFileSync, mkdtempSync, copyFileSync, mkdirSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -9,9 +9,12 @@ const fx = (n) => new URL(`./test/fixtures/${n}`, import.meta.url).pathname;
 const script = new URL('./render-docx.mjs', import.meta.url).pathname;
 const dir = mkdtempSync(join(tmpdir(), 'render-'));
 
-function render(fixture) {
+function render(fixture, env = {}) {
   const out = join(dir, `${fixture}.docx`);
-  const r = spawnSync('node', [script, fx(fixture), out], { encoding: 'utf8' });
+  const sub = mkdtempSync(join(dir, 'f-')); // salinan agar img/ tidak mengotori fixture
+  copyFileSync(fx(fixture), join(sub, fixture));
+  const r = spawnSync('node', [script, join(sub, fixture), out], { encoding: 'utf8', env: { ...process.env, ...env } });
+  r.sub = sub;
   return { ...r, out };
 }
 const xml = (out) => spawnSync('unzip', ['-p', out, 'word/document.xml'], { encoding: 'utf8' }).stdout;
@@ -148,4 +151,41 @@ test('daftar butir, daftar bernomor, tebal, miring, kode sebaris', () => {
   assert.match(par, /<w:i\/>[\s\S]*?<w:t[^>]*>miring</);
   assert.match(par, /Consolas[\s\S]*?<w:t[^>]*>kode</);
   assert.ok(par.includes('&amp; lain') && !par.includes('amp;amp'), 'entitas HTML tidak bocor');
+});
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const ada = existsSync(process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+
+test('mermaid: Chrome tidak ada, exit 0, blok jadi kode, stderr menyebut diagram', () => {
+  const r = render('judul-daftar.md', { CHROME_PATH: '/tidak/ada/chrome' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /peringatan: diagram Mermaid ke-1 \("graph TD; A-->B"\)/);
+  const x = xml(r.out);
+  assert.ok(text(x).includes('|graph TD; A--&gt;B|'));
+  assert.ok(!x.includes('<w:drawing>'));
+  assert.ok(text(x).includes('|Gambar 2.1 Arsitektur|'));
+});
+
+test('mermaid: PNG di img/, gambar di docx, judul di bawahnya, masuk gaya Judul Gambar', { skip: !ada && 'Chrome tidak tersedia' }, () => {
+  const r = render('judul-daftar.md');
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(readdirSync(join(r.sub, 'img')).includes('mermaid-1.png'));
+  const x = xml(r.out);
+  assert.ok(x.includes('<w:drawing>'));
+  assert.ok(x.indexOf('<w:drawing>') < x.lastIndexOf('Gambar 2.1 Arsitektur'));
+  assert.match(x, /w:val="JudulGambar"[\s\S]*?Gambar 2\.1 Arsitektur/);
+});
+
+test('gambar markdown path relatif disisipkan dengan judul dari baris Gambar:', () => {
+  const sub = mkdtempSync(join(dir, 'g-'));
+  mkdirSync(join(sub, 'img'));
+  writeFileSync(join(sub, 'img/a.png'), PNG);
+  const src = readFileSync(fx('judul-daftar.md'), 'utf8').replace(/```mermaid[\s\S]*?```/, '![alt](img/a.png)');
+  writeFileSync(join(sub, 'd.md'), src);
+  const out = join(sub, 'd.docx');
+  const r = spawnSync('node', [script, join(sub, 'd.md'), out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const x = xml(out);
+  assert.ok(x.includes('<w:drawing>'));
+  assert.ok(x.indexOf('<w:drawing>') < x.lastIndexOf('Gambar 2.1 Arsitektur'));
 });

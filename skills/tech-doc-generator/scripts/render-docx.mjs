@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Pemakaian: node render-docx.mjs <draf.md> <keluaran.docx>
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType,
   HeadingLevel, AlignmentType, TableOfContents, StyleLevel, Header, Footer, PageNumber,
-  NumberFormat, LevelFormat, ShadingType } from 'docx';
+  NumberFormat, LevelFormat, ShadingType, ImageRun } from 'docx';
 import { marked } from 'marked';
 
 const WAJIB = ['judul', 'nama_aplikasi', 'deskripsi', 'penyusun', 'versi', 'tanggal', 'status'];
@@ -66,6 +69,45 @@ function daftar(t, tingkat = 0, instance = ++instansiDaftar) {
 const blokKode = (teks) => teks.split('\n').map((baris) => new Paragraph({ shading: ABU, spacing: { before: 0, after: 0, line: 240 },
   children: [new TextRun({ text: baris, font: 'Consolas', size: 18 })] }));
 
+const CHROME_BAWAAN = { darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  linux: '/usr/bin/google-chrome', win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' };
+const chrome = () => process.env.CHROME_PATH || CHROME_BAWAAN[process.platform];
+
+// Gambar PNG jadi paragraf; lebar maksimum 600 px (lebar teks A4).
+// shortcut: hanya PNG (mermaid-cli menghasilkan PNG); upgrade bila draf memakai JPG.
+function gambar(berkasPng) {
+  if (!existsSync(berkasPng)) gagal(`gambar tidak ditemukan: ${berkasPng}`);
+  const data = readFileSync(berkasPng);
+  const [w, h] = [data.readUInt32BE(16), data.readUInt32BE(20)];
+  const skala = Math.min(1, 600 / w);
+  return new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, children: [new ImageRun({ type: 'png', data,
+    transformation: { width: Math.round(w * skala), height: Math.round(h * skala) } })] });
+}
+
+// Mengembalikan paragraf gambar, atau blok kode (dengan peringatan ke stderr) bila render gagal.
+let urutMermaid = 0;
+function mermaid(kode) {
+  const no = ++urutMermaid;
+  const png = join(dirImg, `mermaid-${no}.png`);
+  const bin = join(dirname(fileURLToPath(import.meta.url)), 'node_modules/.bin/mmdc');
+  const path = chrome();
+  let sebab = '';
+  if (!path || !existsSync(path)) sebab = `Chrome tidak ditemukan (${path})`;
+  else if (!existsSync(bin)) sebab = 'mmdc belum terpasang (jalankan npm install)';
+  else {
+    mkdirSync(dirImg, { recursive: true });
+    const cfg = `${png}.json`, src = `${png}.mmd`;
+    writeFileSync(cfg, JSON.stringify({ executablePath: path, args: ['--no-sandbox'] }));
+    writeFileSync(src, kode);
+    const r = spawnSync(bin, ['-i', src, '-o', png, '-p', cfg, '-s', '2', '-q'], { encoding: 'utf8' });
+    rmSync(cfg, { force: true }); rmSync(src, { force: true });
+    if (r.status !== 0 || !existsSync(png)) sebab = (r.stderr || r.error?.message || 'render gagal').trim().split('\n')[0];
+  }
+  if (!sebab) return [gambar(png)];
+  console.error(`peringatan: diagram Mermaid ke-${no} ("${kode.split('\n')[0]}") tidak dirender, ditulis sebagai blok kode: ${sebab}`);
+  return blokKode(kode);
+}
+
 const TINGKAT = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
 
 const tabelMd = (t) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE },
@@ -103,7 +145,8 @@ function isi(tokens) {
       if (tabelTertunda !== null) out.push(judul('JudulTabel', beri('Tabel', tabelTertunda)));
       tabelTertunda = null;
       out.push(tabelMd(t));
-    } else if (t.type === 'code' && t.lang === 'mermaid') out.push(para('[Gambar: tempat penanda]'));
+    } else if (t.type === 'code' && t.lang === 'mermaid') out.push(...mermaid(t.text));
+    else if (t.type === 'paragraph' && t.tokens.length === 1 && t.tokens[0].type === 'image') out.push(gambar(resolve(dirname(drafPath), t.tokens[0].href)));
     else if (t.type === 'code') out.push(...blokKode(t.text));
     else if (t.type === 'list') out.push(...daftar(t));
     else if (t.type === 'paragraph') out.push(isiParagraf(t));
@@ -128,6 +171,7 @@ const gayaJudul = (id, name) => ({ id, name, basedOn: 'Normal', next: 'Normal', 
 
 const [, , drafPath, keluaran] = process.argv;
 if (!drafPath || !keluaran) gagal('pemakaian: node render-docx.mjs <draf.md> <keluaran.docx>');
+const dirImg = join(dirname(resolve(drafPath)), 'img');
 const [fm, badan] = pisahFrontmatter(readFileSync(drafPath, 'utf8'));
 const [riwayat, sisa] = pisahRiwayat(marked.lexer(badan));
 const tingkatDaftar = [0, 1, 2].map((level) => ({ level, text: '%1.', alignment: AlignmentType.LEFT,
