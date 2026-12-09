@@ -41,7 +41,12 @@ function splitFrontmatter(src) {
 const centered = (text, run = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 },
   children: [new TextRun({ text, ...run })] });
 const GREY = { type: ShadingType.CLEAR, fill: 'D9D9D9', color: 'auto' };
-const cell = (text, bold) => new TableCell({ shading: bold ? GREY : undefined, children: [new Paragraph({ children: [new TextRun({ text, bold })] })] });
+// A cell takes a plain string (cover) or a marked cell ({ text, tokens }) so inline markdown shows as formatting.
+const CELL_MARGINS = { top: 60, bottom: 60, left: 120, right: 120 };
+const cell = (c, bold, width) => new TableCell({ shading: bold ? GREY : undefined, margins: CELL_MARGINS,
+  ...(width ? { width: { size: width, type: WidthType.DXA } } : {}),
+  children: [new Paragraph({ spacing: { before: 0, after: 0 },
+    children: typeof c === 'string' ? [new TextRun({ text: c, bold })] : runs(c.tokens, bold ? { bold: true } : {}) })] });
 
 function cover(fm) {
   const columns = [[LABEL.version, fm.version], [LABEL.date, fm.date], [LABEL.status, fm.status],
@@ -64,7 +69,7 @@ const decodeEntities = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').repl
 const runs = (toks, st = {}) => toks.flatMap((k) =>
   k.type === 'strong' ? runs(k.tokens, { ...st, bold: true })
     : k.type === 'em' ? runs(k.tokens, { ...st, italics: true })
-      : k.type === 'codespan' ? [new TextRun({ ...st, text: decodeEntities(k.text), font: 'Consolas', size: 20, shading: GREY })]
+      : k.type === 'codespan' ? [new TextRun({ ...st, text: decodeEntities(k.text), font: 'Consolas', size: 20 })]
         : k.type === 'br' ? [new TextRun({ break: 1 })]
           : k.tokens ? runs(k.tokens, st) : [new TextRun({ ...st, text: decodeEntities(k.text ?? k.raw) })]);
 const paragraphOf = (t) => new Paragraph({ children: runs(t.tokens) });
@@ -73,7 +78,7 @@ let listCounter = 0;
 function list(t, level = 0, instance = ++listCounter) {
   return t.items.flatMap((it) => it.tokens.flatMap((k) =>
     k.type === 'list' ? list(k, level + 1)
-      : k.tokens ? [new Paragraph({ children: runs(k.tokens),
+      : k.tokens ? [new Paragraph({ children: runs(k.tokens), spacing: { after: 80 },
         numbering: { reference: t.ordered ? 'numbered' : 'bullet', level: Math.min(level, 2), instance } })] : []));
 }
 
@@ -121,9 +126,18 @@ function mermaid(code) {
 
 const HEADING_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
 
-const markdownTable = (t) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE },
-  rows: [t.header.map((c) => cell(c.text, true)), ...t.rows.map((r) => r.map((c) => cell(c.text)))]
-    .map((r) => new TableRow({ children: r })) });
+// Column widths follow the longest cell text of each column (clamped), so a "No" column stays narrow.
+const TEXT_WIDTH = 9026;
+const markdownTable = (t) => {
+  const weight = t.header.map((h, j) => Math.min(70, Math.max(8, h.text.length, ...t.rows.map((r) => r[j].text.length))));
+  const total = weight.reduce((a, b) => a + b, 0);
+  const widths = weight.map((w) => Math.round(TEXT_WIDTH * w / total));
+  return new Table({ width: { size: TEXT_WIDTH, type: WidthType.DXA }, columnWidths: widths,
+    rows: [t.header.map((c, j) => cell(c, true, widths[j])), ...t.rows.map((r) => r.map((c, j) => cell(c, false, widths[j])))]
+      .map((r) => new TableRow({ children: r })) });
+};
+// A small exact-height gap so the text after a table does not touch it.
+const gap = () => new Paragraph({ spacing: { before: 0, after: 0, line: 200, lineRule: 'exact' }, children: [] });
 const caption = (style, text) => new Paragraph({ style, keepNext: style === 'TableCaption', children: [new TextRun(text)] });
 
 // Splits the history section (heading = LABEL.history) from the body; its table moves to the front pages.
@@ -155,7 +169,7 @@ function body(tokens) {
     else if (t.type === 'table') {
       if (pendingTable !== null) out.push(caption('TableCaption', numbered(LABEL.table, pendingTable)));
       pendingTable = null;
-      out.push(markdownTable(t));
+      out.push(markdownTable(t), gap());
     } else if (t.type === 'code' && t.lang === 'mermaid') out.push(...mermaid(t.text));
     else if (t.type === 'paragraph' && t.tokens.length === 1 && t.tokens[0].type === 'image') out.push(image(resolve(dirname(draftPath), t.tokens[0].href)));
     else if (t.type === 'code') out.push(...codeBlock(t.text));
@@ -196,10 +210,10 @@ const doc = new Document({
   features: { updateFields: true },
   styles: {
     default: {
-      document: { run: { font: 'Arial', size: 22 }, paragraph: { spacing: { line: 276 } } },
-      heading1: { run: { font: 'Arial', size: 32, bold: true, color: '000000' } },
-      heading2: { run: { font: 'Arial', size: 26, bold: true, color: '000000' } },
-      heading3: { run: { font: 'Arial', size: 22, bold: true, color: '000000' } },
+      document: { run: { font: 'Arial', size: 22 }, paragraph: { spacing: { line: 276, after: 160 } } },
+      heading1: { run: { font: 'Arial', size: 32, bold: true, color: '000000' }, paragraph: { spacing: { before: 240, after: 160 }, keepNext: true } },
+      heading2: { run: { font: 'Arial', size: 26, bold: true, color: '000000' }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
+      heading3: { run: { font: 'Arial', size: 22, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
     },
     paragraphStyles: [captionStyle('TableCaption', LABEL.tableCaptionStyle), captionStyle('FigureCaption', LABEL.figureCaptionStyle)],
   },
