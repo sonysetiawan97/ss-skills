@@ -23,7 +23,7 @@ Berkas rujukan (path relatif terhadap folder skill ini; `scripts/` berarti `<ski
 
 ## Alur
 
-Jalankan sembilan langkah ini berurutan.
+Jalankan sembilan langkah ini berurutan. Tentukan dulu jenis jalan per dokumen: bila `docs/tech-doc/<slug>.md` sudah ada (Draf Antara), ini **penyusunan ulang**; bila belum, **penyusunan pertama**. Langkah yang berbeda ditandai "Penyusunan ulang" di bawah. Slug berasal dari Judul Dokumen langkah 2, jadi tentukan jenis setelah judul final.
 
 ### 1. Pasang dependensi
 
@@ -40,7 +40,9 @@ Tampilkan sebelum menulis berkas apa pun:
 - **Sumber Data**: berkas dan sistem yang akan dibaca.
 - **Bagian yang informasinya belum ada**: daftar Subbab Templat Backend yang belum ketemu sumbernya.
 
-Bila lebih dari satu layanan backend terdeteksi, minta Penyusun memilih satu, beberapa, atau semua. Setiap layanan menghasilkan satu dokumen sendiri, dengan akhiran judul ": <layanan>". Satu dokumen memakai judul apa adanya.
+**Banyak layanan.** Layanan backend = satu unit yang dijalankan sendiri, yaitu satu titik masuk dengan manifes dependensi atau konfigurasi sendiri (mis. `cmd/<nama>/main.go`, tiap `services/<nama>/` atau paket workspace, tiap berkas `Dockerfile` atau service di `docker-compose` yang mengarah ke kode repo). Bila lebih dari satu terdeteksi, tampilkan daftarnya di Ringkasan Awal dan minta Penyusun memilih satu, beberapa, atau semua. Setiap layanan terpilih menghasilkan satu Dokumen Teknis sendiri, dibaca dan ditulis terpisah lewat langkah 3-9 (satu Gerbang Tinjauan boleh menampilkan semua draf sekaligus).
+
+Aturan judul: bila satu kali jalan menghasilkan lebih dari satu dokumen, Judul Dokumen diberi akhiran ": <layanan>" (contoh "Dokumen Teknis Billing API: pembayaran"). Slug dan nama berkas diturunkan dari judul berakhiran itu (`dokumen-teknis-billing-api-pembayaran`). Satu dokumen memakai judul apa adanya.
 
 ### 3. Baca Sumber Data
 
@@ -55,7 +57,7 @@ Untuk setiap bagian yang informasinya tidak ditemukan, tanya Penyusun: "di mana 
 - URL privat (Google Docs, Confluence, GitLab internal): minta Penyusun menempelkan isinya. Jangan mencoba membukanya.
 - Keterangan belum jelas: terus bertanya sampai jelas.
 
-### 5. Tulis Draf Antara versi 1.0
+### 5. Tulis Draf Antara versi 1.0 (penyusunan ulang: perbarui draf)
 
 Tulis `docs/tech-doc/<slug>.md` menurut Templat Backend (`references/backend.md`), aturan bahasa, dan padanan istilah.
 
@@ -66,6 +68,7 @@ Tulis `docs/tech-doc/<slug>.md` menurut Templat Backend (`references/backend.md`
 - Baris `Tabel: <judul>` tepat di atas tabel. Baris `Gambar: <judul>` tepat di bawah gambar atau blok ```` ```mermaid ````.
 - Setiap Subbab dibuka dengan paragraf pendahuluan sebelum tabel atau gambar. Susunan: pendahuluan, tabel atau gambar, paragraf keterangan.
 - Subbab yang tidak berlaku tetap ditulis, berisi bukti. Subbab tambahan hanya di akhir Bab; catat untuk laporan akhir.
+- **Penyusunan ulang:** baca draf lama, perbarui di path yang sama (jangan buat berkas baru). Naikkan `versi` satu angka minor (1.0 menjadi 1.1, 1.9 menjadi 1.10), perbarui `tanggal`, dan tambah tepat satu baris di tabel Riwayat Perubahan (versi baru, tanggal, ringkasan bagian yang berubah, Penyusun). Jangan mengubah baris lama. Catat daftar bagian yang berubah untuk Gerbang Tinjauan.
 - Gambar tidak ditempel manual. Diagram ditulis sebagai blok `mermaid`; perender membuat PNG di `docs/tech-doc/img/`.
 
 ### 6. Periksa draf
@@ -74,13 +77,13 @@ Jalankan `node <skill>/scripts/cek-draf.mjs docs/tech-doc/<slug>.md`. Keluar 0 b
 
 ### 7. Gerbang Tinjauan (berhenti di sini)
 
-Berhenti. Tampilkan path draf, Subbab tambahan, dan temuan yang dibiarkan beserta alasannya. Tunggu persetujuan Penyusun. Jangan merender sebelum ada persetujuan eksplisit.
+Berhenti. Pada penyusunan ulang, tampilkan juga ringkasan perubahan (isi baris Riwayat Perubahan baru dan versi lama menjadi baru). Tampilkan path draf, Subbab tambahan, dan temuan yang dibiarkan beserta alasannya. Tunggu persetujuan Penyusun. Jangan merender sebelum ada persetujuan eksplisit.
 
 Bila Penyusun meminta perubahan: ubah draf, kembali ke langkah 6, lalu tampilkan lagi di Gerbang Tinjauan.
 
 ### 8. Render docx
 
-Setelah disetujui: `node <skill>/scripts/render-docx.mjs docs/tech-doc/<slug>.md docs/tech-doc/YYYYMMDD-HHmm-<slug>.docx`. Stempel waktu dari jam lokal saat render (`date +%Y%m%d-%H%M`). Jangan menimpa docx lama. Peringatan di stderr tentang diagram Mermaid yang gagal dicatat untuk laporan akhir; render tetap berhasil.
+Setelah disetujui: `node <skill>/scripts/render-docx.mjs docs/tech-doc/<slug>.md docs/tech-doc/YYYYMMDD-HHmm-<slug>.docx`. Stempel waktu dari jam lokal saat render (`date +%Y%m%d-%H%M`). Jangan menimpa atau menghapus docx lama; setiap render menambah satu docx ber-timestamp baru (docx dari penyusunan sebelumnya tetap ada). Peringatan di stderr tentang diagram Mermaid yang gagal dicatat untuk laporan akhir; render tetap berhasil.
 
 ### 9. Laporan akhir
 
