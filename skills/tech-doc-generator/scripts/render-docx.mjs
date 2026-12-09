@@ -60,13 +60,13 @@ function cover(fm) {
 }
 
 // shortcut: inline text without links or images (rendered as plain text); upgrade when a draft needs links.
-const unescape = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const decodeEntities = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const runs = (toks, st = {}) => toks.flatMap((k) =>
   k.type === 'strong' ? runs(k.tokens, { ...st, bold: true })
     : k.type === 'em' ? runs(k.tokens, { ...st, italics: true })
-      : k.type === 'codespan' ? [new TextRun({ ...st, text: unescape(k.text), font: 'Consolas', size: 20, shading: GREY })]
+      : k.type === 'codespan' ? [new TextRun({ ...st, text: decodeEntities(k.text), font: 'Consolas', size: 20, shading: GREY })]
         : k.type === 'br' ? [new TextRun({ break: 1 })]
-          : k.tokens ? runs(k.tokens, st) : [new TextRun({ ...st, text: unescape(k.text ?? k.raw) })]);
+          : k.tokens ? runs(k.tokens, st) : [new TextRun({ ...st, text: decodeEntities(k.text ?? k.raw) })]);
 const paragraphOf = (t) => new Paragraph({ children: runs(t.tokens) });
 
 let listCounter = 0;
@@ -143,7 +143,7 @@ function body(tokens) {
   for (const t of tokens) {
     if (t.type === 'heading' && t.depth <= 3) {
       // The chapter comes from "<chapter label> N ..."; in an appendix, from the Section letter ("## A ...").
-      const m = t.depth === 1 ? t.text.match(new RegExp(`^${LABEL.chapter} (\\d+)`)) : t.depth === 2 && chapterNo.startsWith('L') ? t.text.match(/^(\w+) /) : null;
+      const m = t.depth === 1 ? t.text.match(new RegExp(`^${LABEL.chapter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (\\d+)`)) : t.depth === 2 && chapterNo.startsWith('L') ? t.text.match(/^(\w+) /) : null;
       if (t.depth === 1) { chapterNo = m ? m[1] : 'L'; counts = { [LABEL.table]: 0, [LABEL.figure]: 0 }; }
       else if (m) { chapterNo = m[1]; counts = { [LABEL.table]: 0, [LABEL.figure]: 0 }; }
       const breakBefore = !first && (t.depth === 1 || (t.depth === 2 && subSeen));

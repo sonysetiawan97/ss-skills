@@ -36,12 +36,6 @@ test('draft with an old Indonesian key fails naming the English key it lacks', (
   assert.match(r.stderr, /missing frontmatter keys: .*title/);
 });
 
-test('missing required key fails with the English key name on stderr', () => {
-  const r = render('no-author.md');
-  assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /missing frontmatter keys: author/);
-});
-
 test('headings 1-3 and paragraphs appear verbatim', () => {
   const x = xml(render('example.md').out);
   for (const s of ['Bab 1 Pendahuluan', '1.1 Latar Belakang', '1.1.1 Rincian',
@@ -59,7 +53,7 @@ test('organization is optional, empty reviewed_by gives an empty cell', () => {
 test('missing frontmatter or a missing required key fails naming the key', () => {
   const a = render('no-author.md');
   assert.notEqual(a.status, 0);
-  assert.match(a.stderr, /author/);
+  assert.match(a.stderr, /missing frontmatter keys: author/);
   const b = render('no-frontmatter.md');
   assert.notEqual(b.status, 0);
   assert.match(b.stderr, /frontmatter/i);
