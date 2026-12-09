@@ -49,3 +49,32 @@ test('frontmatter hilang atau kunci wajib hilang gagal dengan nama kunci', () =>
   assert.notEqual(b.status, 0);
   assert.match(b.stderr, /frontmatter/i);
 });
+
+test('judul tabel/gambar bernomor per Bab, urutan benar, tiga field TOC', () => {
+  const r = render('judul-daftar.md');
+  assert.equal(r.status, 0, r.stderr);
+  const x = xml(r.out);
+  const t = text(x);
+  const pos = (s) => { const i = t.indexOf(`|${s}|`); assert.ok(i >= 0, `hilang: ${s}`); return i; };
+  assert.ok(pos('Tabel 2.1 Tech Stack') < pos('Node'), 'judul tabel sebelum tabel');
+  assert.ok(pos('Gambar 2.1 Arsitektur') > pos('Tabel 2.1 Tech Stack'));
+  assert.ok(pos('Tabel 3.1 Entitas') < pos('Tabel 3.2 Kolom'));
+  assert.ok(pos('Tabel A.1 Berkas') > pos('Tabel 3.2 Kolom'));
+  assert.ok(x.includes('w:val="JudulTabel"') && x.includes('w:val="JudulGambar"'));
+  assert.equal((x.match(/w:instrText[^>]*>[^<]*TOC /g) || []).length, 3);
+  assert.match(x, /TOC [^<]*\\o &quot;1-3&quot;/);
+  assert.match(x, /TOC [^<]*\\t &quot;Judul Tabel,1&quot;/);
+  assert.match(x, /TOC [^<]*\\t &quot;Judul Gambar,1&quot;/);
+  const settings = spawnSync('unzip', ['-p', r.out, 'word/settings.xml'], { encoding: 'utf8' }).stdout;
+  assert.match(settings, /<w:updateFields\/>/);
+});
+
+test('Riwayat Perubahan dan tabel sampul tanpa judul tabel dan tidak bergaya Judul Tabel', () => {
+  const x = xml(render('judul-daftar.md').out);
+  const t = text(x);
+  assert.ok(t.includes('|Versi awal|'));
+  assert.ok(!/Tabel \d+\.\d+ (Versi|Riwayat)/.test(t));
+  // 3 judul tabel bernomor + 1 lampiran = 4 paragraf bergaya, sampul/riwayat tidak menambah
+  assert.equal((x.match(/w:val="JudulTabel"/g) || []).length, 4);
+  assert.ok(t.indexOf('|Versi awal|') < t.indexOf('|Bab 2 Arsitektur Sistem|'));
+});
