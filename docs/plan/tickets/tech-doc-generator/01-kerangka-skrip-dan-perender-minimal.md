@@ -1,7 +1,9 @@
 # 01 — Kerangka skrip dan perender minimal
 
 - **Tanggal:** 2026-12-09
-- **Status:** ready
+- **Status:** done · unverified: docx terbuka tanpa galat di Microsoft Word
+- **Catatan tinjauan:** Saran (1) [clean:error-handling] render-docx.mjs `pisahFrontmatter`/`gagal` memanggil `process.exit` di dalam fungsi pembantu; pertimbangkan melempar galat dan menangkapnya di batas skrip. (2) [clean:speculative-generality] tidak ada.
+- **Selesai:** 2026-12-09 · /Volumes/workspace/ss/skills/ss-skills@uncommitted
 - **Diblokir oleh:** Tidak ada — bisa dimulai segera
 - **Sumber:** docs/spec/tech-doc-generator.md
 
