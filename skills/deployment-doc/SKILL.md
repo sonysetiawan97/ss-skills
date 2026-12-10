@@ -5,7 +5,7 @@ description: Composes a Deployment Guide as a docx in Indonesian Standard Regist
 
 # deployment-doc
 
-Compose a Deployment Guide ("Panduan Deployment") for one App: an Interim Draft in markdown, then a docx. Terms follow the repo's `GLOSSARY.md`. The flow, Review Gate, versioning, and hard rules are those of `tech-doc-generator`; this skill differs in the Initial Summary choices, the template, and the output folder.
+Compose a Deployment Guide ("Panduan Deployment") for one App: an Interim Draft in markdown, then a docx. Terms follow the repo's `GLOSSARY.md`.
 
 ## Language
 
