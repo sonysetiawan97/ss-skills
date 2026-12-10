@@ -1,7 +1,9 @@
 # 01 — Move the format code to shared/ with sync and drift test
 
 - **Date:** 2026-12-10
-- **Status:** ready
+- **Status:** done
+- **Status notes:** Suggestion [clean:error-handling] sync.mjs:21 — the `file://${process.argv[1]}` main guard breaks on paths with spaces or symlinks; use `pathToFileURL(process.argv[1]).href`.
+- **Selesai:** 2026-12-10 · ss-skills@uncommitted
 - **Blocked by:** None — can start immediately
 - **Source:** docs/spec/deployment-doc.md
 

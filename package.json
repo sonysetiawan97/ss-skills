@@ -1,0 +1,9 @@
+{
+  "name": "ss-skills",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node sync.mjs",
+    "test": "node --test sync.test.mjs"
+  }
+}

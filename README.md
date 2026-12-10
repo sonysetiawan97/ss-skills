@@ -46,19 +46,28 @@ In the repo you want to document, ask the agent, for example: "buat dokumen tekn
 
 ## Development
 
+Format code (renderer, checker, their tests and fixtures, scripts `package.json`, `language-rules.md`, `term-equivalents.md`) lives in `shared/`. Change it there, never in a skill's copy, then copy it into every skill and run the drift test:
+
 ```sh
-cd skills/tech-doc-generator/scripts
+cd shared/scripts
 PUPPETEER_SKIP_DOWNLOAD=true npm install
-npm test
+npm test            # format tests
+cd ../..
+npm run sync        # copy shared/ into every skills/<name>/
+npm test            # drift test: fails when a skill copy differs from shared/
 ```
+
+The synced copies are committed, because `npx skills add` installs one skill folder only.
 
 ## Layout
 
 | Path | Content |
 | :--- | :--- |
 | `skills/tech-doc-generator/SKILL.md` | Skill flow and hard rules |
-| `skills/tech-doc-generator/references/` | Backend Template, language rules, term equivalents |
-| `skills/tech-doc-generator/scripts/` | `render-docx.mjs`, `check-draft.mjs`, tests |
+| `skills/tech-doc-generator/references/backend.md` | Backend Template (the skill's own file) |
+| `shared/` | Source of `scripts/` and `references/` (renderer, checker, tests, language rules, term equivalents) |
+| `skills/<name>/scripts/`, `skills/<name>/references/` | Copies of `shared/`, written by `npm run sync` |
+| `sync.mjs`, `sync.test.mjs` | `npm run sync` and the drift test |
 | `acuan/` | Sample documents used as structure reference |
 | `docs/prd.md`, `docs/spec/`, `docs/adr/`, `docs/plan/` | PRD for all skills, specs, decisions, tickets |
 | `GLOSSARY.md` | Domain terms |

@@ -160,6 +160,10 @@ Jika `docs/tech-doc/<slug>.md` sudah ada, draf yang sama diperbarui (tidak membu
 - Google Chrome untuk merender diagram Mermaid. Atur `CHROME_PATH` jika Chrome tidak berada di lokasi bawaan.
 - Microsoft Word untuk mengisi Daftar Isi, Daftar Tabel, dan Daftar Gambar.
 
+## Pemeliharaan
+
+`scripts/`, `references/language-rules.md`, dan `references/term-equivalents.md` adalah salinan dari `shared/` di akar repositori. Jangan mengubah salinan ini. Ubah format dan ujinya di `shared/`, lalu jalankan `npm run sync` di akar repositori. `npm test` di akar memeriksa bahwa salinan sama persis dengan `shared/`. Berkas milik skill ini sendiri hanya `SKILL.md` dan `references/backend.md`.
+
 ## Struktur folder
 
 | Path | Isi |
