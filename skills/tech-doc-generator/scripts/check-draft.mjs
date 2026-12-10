@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Interim Draft checker: node check-draft.mjs <draft.md>. One finding per line: "line: problem: suggestion".
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const MAX_WORDS = 25;
 // Indonesian draft content: the heading that opens the change-history chapter.
@@ -147,7 +148,8 @@ export function check(text) {
 
 const isFigureCaption = (l) => /^figure:/.test(l);
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// The skill is installed as a symlink, and import.meta.url is the real path.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   if (process.argv.length !== 3) { console.error('usage: node check-draft.mjs <draft.md>'); process.exit(2); }
   const result = check(readFileSync(process.argv[2], 'utf8'));
   if (result.length) console.log(result.join('\n'));

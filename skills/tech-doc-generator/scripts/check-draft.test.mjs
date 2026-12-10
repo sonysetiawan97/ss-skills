@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const fx = (n) => new URL(`./test/fixtures/${n}`, import.meta.url).pathname;
 const script = new URL('./check-draft.mjs', import.meta.url).pathname;
@@ -42,4 +45,13 @@ test('subsection draft: exit 1, three findings on the right lines', () => {
   assert.match(found[0][1], /without an N\.N\.N number/);
   assert.match(found[1][1], /"3\.3\.1" does not match.*3\.2/);
   assert.match(found[2][1], /deeper than level 3/);
+});
+
+test('run through a symlinked folder: findings are still reported', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'check-draft-'));
+  const link = join(dir, 'scripts');
+  symlinkSync(new URL('.', import.meta.url).pathname, link);
+  const r = spawnSync('node', [join(link, 'check-draft.mjs'), fx('problem-draft.md')], { encoding: 'utf8' });
+  rmSync(dir, { recursive: true });
+  assert.equal(r.status, 1, r.stdout);
 });
