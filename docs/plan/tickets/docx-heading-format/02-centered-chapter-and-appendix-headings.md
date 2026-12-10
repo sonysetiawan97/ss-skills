@@ -1,7 +1,8 @@
 # 02 — Centered Chapter and Appendix headings
 
 - **Date:** 2026-12-10
-- **Status:** ready
+- **Status:** done · unverified: manual Microsoft Word check of Daftar Isi one-line `BAB 2 Arsitektur Sistem` (PRD AC23)
+- **Selesai:** 2026-12-10 · ss-skills@uncommitted
 - **Blocked by:** None — can start immediately
 - **Source:** docs/spec/docx-heading-format.md
 
@@ -20,3 +21,11 @@ The skill README describes the new Chapter heading layout.
 - [ ] The existing "headings 1-3 and paragraphs appear verbatim" test is updated to the new Chapter text; the scripts test suite passes.
 - [ ] Manual, in Microsoft Word after updating fields: Daftar Isi shows `BAB 2 Arsitektur Sistem` as one entry on one line (PRD AC23). If it shows two lines, split the two lines another way inside the renderer while keeping one entry per Chapter.
 - [ ] The skill README describes the centered two-line Chapter heading and the centered `Lampiran`.
+
+## Status notes
+
+Review suggestions (ss-code-review-001), not applied:
+
+- [clean:function-size] `skills/tech-doc-generator/scripts/render-docx.mjs:144` — the heading branch of `body()` mixes Chapter-number tracking, page-break rules, and heading layout, and the regex result `m` means a Chapter at depth 1 and an appendix letter at depth 2. Direction: extract the heading paragraph into its own function and name the Chapter number apart from the appendix letter.
+- [clean:tests] `skills/tech-doc-generator/scripts/render.test.mjs:47` — one test covers the Chapter heading, `Lampiran`, and the lower levels. Direction: one behaviour-named test per concept.
+- [clean:duplication] `skills/tech-doc-generator/scripts/render.test.mjs:48` — `find` repeats the paragraph lookup that `breaksBefore` does at line 109. Direction: one shared lookup helper.

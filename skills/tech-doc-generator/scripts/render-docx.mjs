@@ -149,7 +149,11 @@ function body(tokens) {
       const breakBefore = !first && (t.depth === 1 || (t.depth === 2 && subSeen));
       if (t.depth === 1) subSeen = false; else if (t.depth === 2) subSeen = true;
       first = false;
-      out.push(new Paragraph({ heading: HEADING_LEVELS[t.depth - 1], pageBreakBefore: breakBefore, children: [new TextRun(t.text)] }));
+      // One paragraph for "BAB N" / title, so Daftar Isi keeps one entry per Chapter.
+      const title = t.depth === 1 && m ? t.text.slice(m[0].length).trim() : '';
+      const children = title ? [new TextRun(`${LABEL.chapter.toUpperCase()} ${m[1]}`), new TextRun({ text: title, break: 1 })] : [new TextRun(t.text)];
+      out.push(new Paragraph({ heading: HEADING_LEVELS[t.depth - 1], pageBreakBefore: breakBefore,
+        alignment: t.depth === 1 ? AlignmentType.CENTER : undefined, children }));
     } else if (t.type === 'paragraph' && t.text.startsWith(MARKER.table)) pendingTable = t.text.slice(MARKER.table.length);
     else if (t.type === 'paragraph' && t.text.startsWith(MARKER.figure)) out.push(caption('FigureCaption', numbered(LABEL.figure, t.text.slice(MARKER.figure.length))));
     else if (t.type === 'table') {

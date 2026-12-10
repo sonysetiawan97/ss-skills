@@ -100,7 +100,7 @@ Tidak ada bab penutup. Penempatan isi: alur bisnis, aturan status, dan *cache* d
 
 | Tingkat | Huruf | Catatan |
 | :--- | :--- | :--- |
-| Bab (tingkat 1) | Arial 16 pt tebal, hitam | Selalu di halaman baru |
+| Bab (tingkat 1) | Arial 16 pt tebal, hitam | Selalu di halaman baru. Rata tengah, dua baris: `BAB N`, lalu judul seperti di draf. `Lampiran` rata tengah, satu baris |
 | Subbab (tingkat 2) | Arial 13 pt tebal, hitam | Halaman baru mulai subbab kedua dalam bab |
 | Tingkat 3 | Arial 11 pt tebal, hitam | |
 

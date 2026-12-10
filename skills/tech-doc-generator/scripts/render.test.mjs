@@ -38,10 +38,21 @@ test('draft with an old Indonesian key fails naming the English key it lacks', (
 
 test('headings 1-3 and paragraphs appear verbatim', () => {
   const x = xml(render('example.md').out);
-  for (const s of ['Bab 1 Pendahuluan', '1.1 Latar Belakang', '1.1.1 Rincian',
+  for (const s of ['BAB 1', 'Pendahuluan', '1.1 Latar Belakang', '1.1.1 Rincian',
     'Aplikasi ini dibuat untuk keperluan pengujian.'])
     assert.ok(text(x).includes(`|${s}|`), `missing: ${s}`);
   for (const h of ['Heading1', 'Heading2', 'Heading3']) assert.ok(x.includes(`w:val="${h}"`));
+});
+
+test('chapter heading is centered "BAB N" / title, Lampiran centered, lower headings not centered', () => {
+  const find = (fixture, title) => { const q = paragraphs(xml(render(fixture).out)).find((r) => r.text === title); assert.ok(q, title); return q.p; };
+  const centeredH1 = (p) => { assert.match(p, /<w:pStyle w:val="Heading1"\/>/); assert.match(p, /<w:jc w:val="center"\/>/); };
+  const chapter = find('example.md', 'BAB 1Pendahuluan');
+  centeredH1(chapter);
+  assert.match(chapter, />BAB 1<\/w:t>[\s\S]*?<w:br\/>[\s\S]*?>Pendahuluan<\/w:t>/);
+  centeredH1(find('layout.md', 'Lampiran'));
+  for (const title of ['1.1 Latar Belakang', '1.1.1 Rincian'])
+    assert.ok(!find('example.md', title).includes('w:val="center"'), title);
 });
 
 test('organization is optional, empty reviewed_by gives an empty cell', () => {
@@ -85,7 +96,7 @@ test('history and cover tables have no caption and no table-caption style', () =
   assert.ok(!/Tabel \d+\.\d+ (Versi|Riwayat)/.test(t));
   // 3 numbered table captions + 1 appendix = 4 styled paragraphs; cover/history add none
   assert.equal((x.match(/w:val="TableCaption"/g) || []).length, 4);
-  assert.ok(t.indexOf('|Versi awal|') < t.indexOf('|Bab 2 Arsitektur Sistem|'));
+  assert.ok(t.indexOf('|Versi awal|') < t.indexOf('|Arsitektur Sistem|'));
 });
 
 // Splits document.xml into paragraphs, each with its plain text.
@@ -98,7 +109,7 @@ test('page breaks: new chapter and new section, first section continues the chap
   const breaksBefore = (title) => { const q = paragraphs(x).find((r) => r.text === title); assert.ok(q, title); return q.p.includes('<w:pageBreakBefore'); };
   assert.equal(breaksBefore('2.1 Satu'), false);
   assert.equal(breaksBefore('2.2 Dua'), true);
-  assert.equal(breaksBefore('Bab 3 Rancangan'), true);
+  assert.equal(breaksBefore('BAB 3Rancangan'), true);
   assert.equal(breaksBefore('3.1 Data'), false);
   assert.equal(breaksBefore('Lampiran'), true);
   assert.equal(breaksBefore('A Rujukan'), false);
