@@ -1,8 +1,12 @@
-# PRD: tech-doc-generator
+# PRD: ss-skills
+
+`ss-skills` is a collection of agent skills that compose project documents as docx in Indonesian Standard Register, from a repository's code. This PRD covers every skill in the repo: `tech-doc-generator` (R1-R58), the format code the skills share (R59-R63), and `deployment-doc` (R64-R81).
 
 ## Problem
 
 Developers need to compose a Technical Document as a docx for every backend project they work on. The document must have a fixed structure, be written in Indonesian Standard Register, and be correct according to the project's code and Data Sources. No skill yet composes such a document directly from a repository, so structure, language register, table and figure captions, and the lists at the front depend on whoever writes it.
+
+The next development team that takes over an App also needs to know how to install, configure, and run it in each Environment, directly on the host or with Docker. That knowledge is spread over the README, `Dockerfile`, `docker-compose*.yml`, `.env.example`, and CI files, and no document gathers it in the same format as the Technical Document.
 
 ## Goals / Non-Goals
 
@@ -12,6 +16,8 @@ Developers need to compose a Technical Document as a docx for every backend proj
 - Output is an Interim Draft in markdown that gets reviewed, then a docx rendered from that draft.
 - Skill instructions and implementation are in English; only the generated document is Indonesian (ADR 0002).
 - Document content is written in Standard Register and checked automatically before review.
+- A second skill, `deployment-doc`, that composes a Deployment Guide for one App: how to install, configure, and run it per Environment, with Direct Install or Docker (ADR 0003).
+- Both skills share one document format (cover, front pages, numbering, captions, language rules, renderer, checker) from a single source, `shared/`, so the format never drifts between them (ADR 0003).
 
 **Non-Goals**
 
@@ -21,6 +27,10 @@ Developers need to compose a Technical Document as a docx for every backend proj
 - Rendering diagrams through an online service.
 - Writing to a database, or to repository files other than `docs/tech-doc/` in the documented repository.
 - Fixing existing Interim Drafts that hold unnumbered level-3 headings. The Author re-composes them with the skill.
+- Deployment Guide: Kubernetes, Helm, and Docker Swarm; Windows hosts; RHEL-family package commands.
+- Deployment Guide: a backend and a frontend in one guide.
+- Deployment Guide: running any install, build, or Docker command to test the guide.
+- Deployment Guide: an operations chapter (version updates, rollback, log retention). It was dropped from the first template and may return later.
 
 ## Users / Actors
 
@@ -28,6 +38,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 - **Primary Reader**: internal developers, external developers, and project owners.
 - **Secondary Reader**: stakeholders or users; the document is not tailored for them.
 - **Reviewer**: the person who fills in the "Diperiksa Oleh" column by hand after the document is rendered.
+- **Deployment Guide readers**: the next development team (primary) and DevOps (secondary). The Primary Reader and Secondary Reader above apply to the Technical Document only.
 
 ## Requirements
 
@@ -172,6 +183,64 @@ Developers need to compose a Technical Document as a docx for every backend proj
 
 58. Body paragraphs and list items (bulleted and numbered) are justified. Table cells, Table Captions, Figure Captions, code blocks, headings, and the cover keep their current alignment.
 
+### Shared format code (ADR 0003)
+
+59. `shared/` at the repo root is the single source of the format code and rules every skill uses: the renderer core, the checker core, `language-rules.md`, and `term-equivalents.md`.
+60. `npm run sync` copies `shared/` into each skill's `scripts/` and `references/`. The copies are committed, because `npx skills add` installs one skill folder only.
+61. A test fails when a skill's copy differs from `shared/`. Format changes are made in `shared/`, never in a skill's copy.
+62. The renderer and the checker take the deepest heading level as a parameter: 3 for `tech-doc-generator` (R55 unchanged), 4 for `deployment-doc` (R81). Daftar Isi lists heading levels 1 down to that depth.
+63. "*key*" joins the fixed terms written in the foreign form and italicized (R20). Its equivalent "kunci" is not used.
+
+### deployment-doc: skill and flow
+
+64. The skill lives in `skills/deployment-doc/` and holds `SKILL.md`, `references/deployment.md`, and the copies synced from `shared/` (R60). Its `description`: "Composes a Deployment Guide as a docx in Indonesian Standard Register for one App (backend or frontend), covering Direct Install and Docker per Environment. Use when the Author asks for a deployment guide, panduan deployment, or how to run an app locally or on staging."
+65. The skill follows the nine-step flow of `tech-doc-generator` (install dependencies, Initial Summary, read Data Sources, ask about what is not found, write the Interim Draft, check it, Review Gate, render, final report), with the same re-composition, versioning, Review Gate, language, and secret rules (R15, R17, R19, R38, R40, R47).
+66. The skill reads the repository only. It never runs install, build, `docker build`, `docker compose up`, or any other command to test the guide; the Review Gate is the check on correctness.
+67. Output goes to `docs/deployment-doc/` of the documented repository: the Interim Draft `<slug>.md`, images in `img/`, and `YYYYMMDD-HHmm-<slug>.docx` per render (R37, R39). The default Document Title is "Panduan Deployment <nama App>".
+
+### deployment-doc: Initial Summary
+
+68. Besides the fields of R7, the Author makes three choices in this order:
+    1. The App: the backend or the frontend. A backend and a frontend are never combined; a repository with both needs two runs.
+    2. When the App has more than one Service: whether the Services are combined in one guide. They are combined only when the Author asks; otherwise each Service gets its own run.
+    3. The Environments to document, with exactly one Run Mode (Direct Install or Docker) per Environment. At least one Environment is chosen.
+69. The skill detects Environments from repository evidence such as `.env.<environment>`, `docker-compose.<environment>.yml`, and CI jobs per branch. The default choice is Lokal and Staging. Produksi is documented only when the Author gives its information.
+70. A Run Mode needs evidence in the repository:
+    - Docker: a `Dockerfile` or `docker-compose*.yml` for the App. The skill never writes a `Dockerfile`.
+    - Direct Install: a way to run the App without a container, such as `package.json` scripts, an entry point with its manifest (for example `go.mod`), a `Makefile`, or README instructions.
+    When the chosen Run Mode has no evidence, the skill tells the Author and asks for another choice.
+
+### deployment-doc: Data Sources
+
+71. `references/deployment.md` sets the search order: README; runtime version files (`.nvmrc`, `engines`, `go.mod`, `.python-version`, `pyproject.toml`, `composer.json`, `.ruby-version`, `global.json`, Gradle or Maven toolchain); dependency manifests and scripts (`package.json`, `Makefile`); `.env.example` and configuration files; `Dockerfile` and `docker-compose*.yml`; migration folders; CI; nginx or systemd files when present.
+72. Its per-ecosystem table has only the columns a deployment needs: version file, build command, run command, migration command.
+73. Direct Install targets UNIX hosts, Linux and macOS. Requirements are a table with versions taken from the version files. Per-OS install commands (`apt`, `brew`) are written only when the repository itself states them. Build and run commands are written once for both OSes.
+
+### deployment-doc: Deployment Guide Template
+
+74. The Deployment Guide contains these parts, in order (headings are Indonesian output):
+
+    | Part | Content |
+    |---|---|
+    | Front pages | Cover, Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan (R56) |
+    | Bab 1 Pendahuluan | 1.1 Tujuan, 1.2 Ruang Lingkup (App, Services, Environments, Run Modes), 1.3 Gambaran Deployment (Mermaid diagram of Services, dependencies, and ports) |
+    | Bab 2 Kebutuhan | 2.1 Perangkat Lunak, 2.2 Layanan Pendukung (database, cache, queue, other Apps) |
+    | Bab 3 Konfigurasi | 3.1 Variabel Lingkungan, 3.2 Berkas Konfigurasi, 3.3 Port |
+    | Bab 4 Deployment | One Section per chosen Environment (R76) |
+    | Lampiran | A Istilah Penting |
+
+    The guide always has these four Chapters and the Appendix.
+75. 2.1 Perangkat Lunak has one table per Run Mode used in the guide, with columns Perangkat Lunak, Versi, Keterangan. Direct Install lists runtimes and tools with versions; Docker lists Docker Engine and Docker Compose with the minimum version when the repository states one.
+76. Bab 4 has one Section per chosen Environment, titled "4.x Lingkungan <nama> (<Run Mode>)", where the Run Mode is written "Instalasi Langsung" or "Docker". Every such Section has five Subsections: 4.x.1 Konfigurasi Lingkungan (only values that differ from the defaults in Bab 3), 4.x.2 Persiapan, 4.x.3 Build, 4.x.4 Menjalankan, 4.x.5 Verifikasi (including how to view the logs).
+77. 4.x.4 Menjalankan opens with the Item "4.x.4.1 Migrasi Basis Data", followed by one Item per Service ("4.x.4.2 Menjalankan <Service>", and so on).
+78. Every configuration key the App reads is listed in a Configuration Table with columns *Key*, Nilai Bawaan, Deskripsi: environment variables in 3.1, configuration-file keys in 3.2.
+    - Nilai Bawaan comes from `.env.example`, configuration files, or defaults in the code; a key without a default shows "–".
+    - A secret key (password, token, key) always shows "–", even when `.env.example` holds a sample value.
+    - A key that points to another App (for example `VITE_API_URL`) is in the same table, and its Deskripsi names that App.
+79. A fixed Section that does not apply is still written with evidence (R25). Only Environments that were not chosen have no Section.
+80. A "Pemecahan Masalah" Section is added at the end of Bab 4 only when the README or the Author names known problems. It is named in the final report as an added Section.
+81. An Item is a `####` heading numbered `N.N.N.N <title>`, whose first three parts are its parent Subsection's number. It is the deepest heading level in a Deployment Guide and appears in Daftar Isi. `check-draft.mjs` checks the numbering as it does for Subsections (R54), except under `# Lampiran`.
+
 ## Acceptance Criteria
 
 1. On a Go backend repository, the skill shows a complete Initial Summary (R7) before any file exists in `docs/tech-doc/`.
@@ -203,6 +272,17 @@ Developers need to compose a Technical Document as a docx for every backend proj
 27. In the docx, the four front-page titles are Heading 1 paragraphs, centered.
 28. After updating the fields in Microsoft Word, Daftar Isi lists Daftar Isi (I), Daftar Tabel (II), Daftar Gambar (III), and Riwayat Perubahan (IV) before `BAB 1 Pendahuluan` (1), and the Word navigation pane shows the four titles.
 29. In the docx, body paragraphs and list items are justified; table cells, captions, and code blocks are not.
+30. Changing a skill's copy of a shared file without changing `shared/` makes the drift test fail; running `npm run sync` makes it pass again.
+31. After the shared code lands, the `tech-doc-generator` test suite passes and `check-draft.mjs` still reports a `####` heading in a Technical Document.
+32. On a repository with a backend and a frontend, `deployment-doc` asks the Author to choose one App, and the guide covers only that App.
+33. When the Author chooses Docker for an Environment in a repository with no `Dockerfile` or `docker-compose*.yml`, the skill says so and asks for another Run Mode; no `Dockerfile` is written.
+34. A guide for Lokal (Docker) and Staging (Instalasi Langsung) has Bab 1-4 and Lampiran; Bab 4 has "4.1 Lingkungan Lokal (Docker)" and "4.2 Lingkungan Staging (Instalasi Langsung)", each with the five Subsections of R76.
+35. In that guide, 2.1 Perangkat Lunak holds one table for Docker and one for Direct Install; a guide that uses only Docker holds only the Docker table.
+36. When `.env.example` holds `DB_PASSWORD=secret`, 3.1 lists `DB_PASSWORD` with Nilai Bawaan "–".
+37. During a run, the skill executes no install, build, or Docker command.
+38. On a Deployment Guide draft, `check-draft.mjs` reports nothing for `#### 4.1.4.1 Migrasi Basis Data` under `### 4.1.4 Menjalankan`, and reports `#### 4.1.3.1 Migrasi` under `### 4.1.4 Menjalankan` and any `#####` heading, with line numbers.
+39. After updating the fields in Microsoft Word, Daftar Isi of a Deployment Guide lists its Item headings.
+40. The Interim Draft and docx are written only under `docs/deployment-doc/` of the documented repository.
 
 ## Constraints / Assumptions
 
@@ -215,6 +295,12 @@ Developers need to compose a Technical Document as a docx for every backend proj
   - the standard-word list in R20 matches KBBI VI online
 - Unproven assumption: Microsoft Word shows a Chapter heading that holds a line break as one line in Daftar Isi (R53). If it does not, the renderer must use another way to split the two lines.
 - Frontmatter key names other than `title`, `app_name`, `author`, and `reviewed_by` (R45) were derived by direct translation, not stated in the session; confirm them before implementation.
+- `deployment-doc` decisions come from the grilling session of 10 December 2026, recorded in `GLOSSARY.md` (Deployment Guide terms) and ADR 0003.
+- Not decided in that session; settle before implementation:
+  - The cover line of a Deployment Guide. R28 writes "untuk Pengembang dan Pemilik Proyek", which does not match the Deployment Guide readers.
+  - The Item heading style (size, capitalization) in the docx.
+  - Whether "4.x.4.1 Migrasi Basis Data" (R77) is written with evidence or left out when the App has no database, for example a frontend.
+  - Which parts of the renderer and checker stay skill-specific (labels, template checks) and which move to `shared/` (R59).
 
 ## Companion Docs
 
@@ -223,6 +309,8 @@ None. This is a skill repository: there are no migrations, schemas, routers, or 
 ## Changelog
 
 <!-- newest first -->
+
+- **2026-12-10** — New context: `deployment-doc` skill from a grilling session. PRD retitled "ss-skills" to cover every skill in the repo. Added R59-R63 (shared format code in `shared/`, synced copies, drift test, heading depth parameter, "*key*" as fixed term; ADR 0003), R64-R81 (`deployment-doc` flow, Initial Summary choices, Data Sources, Deployment Guide Template, Item headings), AC30-AC40, Deployment Guide goals, non-goals, and readers, plus four open points in Constraints. R1-R58 unchanged. `GLOSSARY.md` gained the Deployment Guide terms and Item.
 
 - **2026-12-10** — Body text: added R58 and AC29 (body paragraphs and list items justified; table cells, captions, code blocks, headings, and cover unchanged). Same grilling session as the lines below.
 - **2026-12-10** — Front pages: added R56-R57 and AC26-AC28 (order Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan; uppercase Roman numerals from I; the four titles become centered Heading 1 so they appear in Daftar Isi and the navigation pane). R23, R35, and AC13 revised to match. Same grilling session as the line below.
