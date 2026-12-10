@@ -124,7 +124,7 @@ The next development team that takes over an App also needs to know how to insta
     - the Document Title and application name
     - a one-line description
     - "Disusun oleh <Author>" and the organization when present
-    - the line "untuk Pengembang dan Pemilik Proyek"
+    - the line "untuk Pengembang dan Pemilik Proyek" (Technical Document) or "untuk Tim Pengembang dan DevOps" (Deployment Guide), per R62
     - a table of Versi, Tanggal, Status, Disusun Oleh, Diperiksa Oleh
 29. Riwayat Perubahan is a table of Versi, Tanggal, Perubahan, Disusun Oleh, with one row per composition.
 
@@ -185,10 +185,10 @@ The next development team that takes over an App also needs to know how to insta
 
 ### Shared format code (ADR 0003)
 
-59. `shared/` at the repo root is the single source of the format code and rules every skill uses: the renderer core, the checker core, `language-rules.md`, and `term-equivalents.md`.
-60. `npm run sync` copies `shared/` into each skill's `scripts/` and `references/`. The copies are committed, because `npx skills add` installs one skill folder only.
+59. `shared/` at the repo root is the single source of the format code and rules every skill uses: `render-docx.mjs`, `check-draft.mjs`, their tests and `test/fixtures/`, `package.json`, `language-rules.md`, and `term-equivalents.md`. Each skill keeps only `SKILL.md` and its template reference (`references/backend.md`, `references/deployment.md`).
+60. `npm run sync`, in a new root `package.json`, copies `shared/` into each skill's `scripts/` and `references/`. The copies are committed, because `npx skills add` installs one skill folder only.
 61. A test fails when a skill's copy differs from `shared/`. Format changes are made in `shared/`, never in a skill's copy.
-62. The renderer and the checker take the deepest heading level as a parameter: 3 for `tech-doc-generator` (R55 unchanged), 4 for `deployment-doc` (R81). Daftar Isi lists heading levels 1 down to that depth.
+62. The Interim Draft frontmatter key `doc_type` names the Document Type: `technical-document` or `deployment-guide`. A draft without the key is a `technical-document`, so existing drafts keep working; an unknown value makes `check-draft.mjs` exit 1 and the renderer fail. The shared code holds one profile per Document Type with its deepest heading level (3 for `technical-document`, R55 unchanged; 4 for `deployment-guide`, R81) and its cover line (R28). Daftar Isi lists heading levels 1 down to that depth.
 63. "*key*" joins the fixed terms written in the foreign form and italicized (R20). Its equivalent "kunci" is not used.
 
 ### deployment-doc: skill and flow
@@ -232,14 +232,14 @@ The next development team that takes over an App also needs to know how to insta
     The guide always has these four Chapters and the Appendix.
 75. 2.1 Perangkat Lunak has one table per Run Mode used in the guide, with columns Perangkat Lunak, Versi, Keterangan. Direct Install lists runtimes and tools with versions; Docker lists Docker Engine and Docker Compose with the minimum version when the repository states one.
 76. Bab 4 has one Section per chosen Environment, titled "4.x Lingkungan <nama> (<Run Mode>)", where the Run Mode is written "Instalasi Langsung" or "Docker". Every such Section has five Subsections: 4.x.1 Konfigurasi Lingkungan (only values that differ from the defaults in Bab 3), 4.x.2 Persiapan, 4.x.3 Build, 4.x.4 Menjalankan, 4.x.5 Verifikasi (including how to view the logs).
-77. 4.x.4 Menjalankan opens with the Item "4.x.4.1 Migrasi Basis Data", followed by one Item per Service ("4.x.4.2 Menjalankan <Service>", and so on).
+77. 4.x.4 Menjalankan opens with the Item "4.x.4.1 Migrasi Basis Data", followed by one Item per Service ("4.x.4.2 Menjalankan <Service>", and so on). When the App has no database, 4.x.4.1 is still written, with one sentence of evidence (for example "App tidak memakai basis data; repositori tidak memiliki direktori migrasi"), so Service Items always start at 4.x.4.2.
 78. Every configuration key the App reads is listed in a Configuration Table with columns *Key*, Nilai Bawaan, Deskripsi: environment variables in 3.1, configuration-file keys in 3.2.
     - Nilai Bawaan comes from `.env.example`, configuration files, or defaults in the code; a key without a default shows "–".
     - A secret key (password, token, key) always shows "–", even when `.env.example` holds a sample value.
     - A key that points to another App (for example `VITE_API_URL`) is in the same table, and its Deskripsi names that App.
 79. A fixed Section that does not apply is still written with evidence (R25). Only Environments that were not chosen have no Section.
 80. A "Pemecahan Masalah" Section is added at the end of Bab 4 only when the README or the Author names known problems. It is named in the final report as an added Section.
-81. An Item is a `####` heading numbered `N.N.N.N <title>`, whose first three parts are its parent Subsection's number. It is the deepest heading level in a Deployment Guide and appears in Daftar Isi. `check-draft.mjs` checks the numbering as it does for Subsections (R54), except under `# Lampiran`.
+81. An Item is a `####` heading numbered `N.N.N.N <title>`, whose first three parts are its parent Subsection's number. It is the deepest heading level in a Deployment Guide and appears in Daftar Isi. `check-draft.mjs` checks the numbering as it does for Subsections (R54), except under `# Lampiran`. The renderer writes it as Heading 4, Arial 11 pt bold italic, and its title capitalizes only the first letter, like a Subsection (R33).
 
 ## Acceptance Criteria
 
@@ -296,11 +296,7 @@ The next development team that takes over an App also needs to know how to insta
 - Unproven assumption: Microsoft Word shows a Chapter heading that holds a line break as one line in Daftar Isi (R53). If it does not, the renderer must use another way to split the two lines.
 - Frontmatter key names other than `title`, `app_name`, `author`, and `reviewed_by` (R45) were derived by direct translation, not stated in the session; confirm them before implementation.
 - `deployment-doc` decisions come from the grilling session of 10 December 2026, recorded in `GLOSSARY.md` (Deployment Guide terms) and ADR 0003.
-- Not decided in that session; settle before implementation:
-  - The cover line of a Deployment Guide. R28 writes "untuk Pengembang dan Pemilik Proyek", which does not match the Deployment Guide readers.
-  - The Item heading style (size, capitalization) in the docx.
-  - Whether "4.x.4.1 Migrasi Basis Data" (R77) is written with evidence or left out when the App has no database, for example a frontend.
-  - Which parts of the renderer and checker stay skill-specific (labels, template checks) and which move to `shared/` (R59).
+- The four points left open by that session (Deployment Guide cover line, Item style, migration Item without a database, `shared/` split) were settled while writing `docs/spec/deployment-doc.md` (R28, R59, R62, R77, R81).
 
 ## Companion Docs
 
@@ -309,6 +305,8 @@ None. This is a skill repository: there are no migrations, schemas, routers, or 
 ## Changelog
 
 <!-- newest first -->
+
+- **2026-12-10** — Settled the four open `deployment-doc` points while writing its spec: R62 now uses the frontmatter key `doc_type` (profile per Document Type: heading depth, cover line); R28 adds the Deployment Guide cover line "untuk Tim Pengembang dan DevOps"; R59-R60 list the files in `shared/` and the root `package.json`; R77 keeps 4.x.4.1 with evidence when there is no database; R81 sets the Item style (Heading 4, 11 pt bold italic).
 
 - **2026-12-10** — New context: `deployment-doc` skill from a grilling session. PRD retitled "ss-skills" to cover every skill in the repo. Added R59-R63 (shared format code in `shared/`, synced copies, drift test, heading depth parameter, "*key*" as fixed term; ADR 0003), R64-R81 (`deployment-doc` flow, Initial Summary choices, Data Sources, Deployment Guide Template, Item headings), AC30-AC40, Deployment Guide goals, non-goals, and readers, plus four open points in Constraints. R1-R58 unchanged. `GLOSSARY.md` gained the Deployment Guide terms and Item.
 

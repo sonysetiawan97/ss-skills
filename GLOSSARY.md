@@ -24,6 +24,10 @@ _Avoid_: formal language, academic language
 The markdown file produced by composition, reviewed before it is rendered to docx. Its frontmatter keys and line markers (`table:`, `figure:`) are English syntax; its content is Indonesian.
 _Avoid_: raw draft, intermediate, markdown source
 
+**Document Type**:
+The kind of document an Interim Draft holds, `technical-document` or `deployment-guide`, named by its frontmatter key `doc_type`; it sets the heading depth and cover line the shared code applies.
+_Avoid_: doc kind, template type, profile
+
 **Data Source**:
 A file or system read to fill the Technical Document, such as code, specs, configuration, migrations, and a database in read-only mode.
 _Avoid_: reference, input
