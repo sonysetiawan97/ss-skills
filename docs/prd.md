@@ -93,7 +93,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 
     | Part | Content |
     |---|---|
-    | Front pages | Cover, Riwayat Perubahan, Daftar Isi, Daftar Tabel, Daftar Gambar |
+    | Front pages | Cover, Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan |
     | Bab 1 Pendahuluan | 1.1 Latar Belakang, 1.2 Ruang Lingkup |
     | Bab 2 Arsitektur Sistem | 2.1 Diagram Arsitektur (diagram), 2.2 Tech Stack (table), 2.3 Aliran Data |
     | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi |
@@ -124,7 +124,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 32. Every Chapter and Section starts on a new page, except the first Section, which continues directly after its Chapter heading. Every front-page part and every Appendix also starts on a new page.
 33. Chapter and Section headings capitalize the first letter of each word except function words. Subsection headings capitalize only the first letter.
 34. Style: A4 paper, Arial 11, line spacing 1.15, margins 2.54 cm. Chapter heading 16 pt bold, Section heading 13 pt bold. Code uses Consolas 9 on a gray background, and table headers have a gray background.
-35. Page numbering: the cover has no number, Riwayat Perubahan through Daftar Gambar use lowercase Roman numerals, Chapters and Appendices use Arabic numerals starting at 1. The page header holds the Document Title and version.
+35. Page numbering: the cover has no number, Daftar Isi through Riwayat Perubahan use uppercase Roman numerals starting at I (R56), Chapters and Appendices use Arabic numerals starting at 1. The page header holds the Document Title and version.
 36. Daftar Isi, Daftar Tabel, and Daftar Gambar are written as Word fields that are filled when the file is opened in Microsoft Word.
 
 ### Flow and output
@@ -163,6 +163,15 @@ Developers need to compose a Technical Document as a docx for every backend proj
 54. Every `###` heading is a Subsection and is numbered `N.N.N <title>`: the first two parts are its parent Section's number, for example `### 3.2.1 Ingress` under `## 3.2 API`. A point not important enough for a number is written as a paragraph, not as a heading. `SKILL.md` states this rule.
 55. Level 3 is the deepest heading level. `####` and deeper headings are not allowed in the draft.
 
+### Front pages
+
+56. The front pages follow the cover in this order: Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan. Their page numbers are uppercase Roman numerals that run on from I, so with one page each they are I, II, III, IV; a part longer than one page shifts the numbers after it. The draft still writes `# Riwayat Perubahan` first; the renderer moves it.
+57. The four front-page titles are Heading 1, centered, one line, text unchanged, in the same size as `Lampiran`. They therefore appear in Daftar Isi (including the "Daftar Isi" entry itself) and in the Word navigation pane.
+
+### Body text alignment
+
+58. Body paragraphs and list items (bulleted and numbered) are justified. Table cells, Table Captions, Figure Captions, code blocks, headings, and the cover keep their current alignment.
+
 ## Acceptance Criteria
 
 1. On a Go backend repository, the skill shows a complete Initial Summary (R7) before any file exists in `docs/tech-doc/`.
@@ -177,7 +186,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 10. When the docx is opened in Microsoft Word and the fields are updated, Daftar Isi, Daftar Tabel, and Daftar Gambar are filled with page numbers, and every table and figure in the body appears in its list.
 11. In the docx, a table caption is above the table and a figure caption is below the figure, numbered per Chapter.
 12. In the docx, Bab 2 and 2.1 are on the same page, while 2.2 starts on a new page.
-13. In the docx, the cover has no page number, the front pages are numbered with lowercase Roman numerals, and Bab 1 starts on page 1.
+13. In the docx, the cover has no page number, the front pages are numbered with uppercase Roman numerals, and Bab 1 starts on page 1.
 14. On the second composition, the Interim Draft stays at the same path, the version becomes 1.1, Riwayat Perubahan gains one row, and a new timestamped docx is created without deleting the earlier docx.
 15. When Chrome cannot be used by mermaid-cli, the docx is still rendered with the Mermaid block as text and the final report names the failed diagram.
 16. On the first run `npm install` runs in `scripts/`; on the second run it does not run again.
@@ -190,6 +199,10 @@ Developers need to compose a Technical Document as a docx for every backend proj
 23. After updating the fields in Microsoft Word, Daftar Isi shows `BAB 2 Arsitektur Sistem` as one entry on one line.
 24. On a test draft that holds `### Ingress` under `## 3.2 API`, `### 3.3.1 Dlq` under `## 3.2 API`, and a `####` heading, `check-draft.mjs` reports three findings with their line numbers; `### 3.2.1 Ingress` under `## 3.2 API` reports none.
 25. The skill README explains that `1141` in `20261209-1141-<slug>.docx` means 11.41 local time, 24-hour format.
+26. In the docx, the front pages after the cover are Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan, in that order, in a section numbered with uppercase Roman numerals starting at I.
+27. In the docx, the four front-page titles are Heading 1 paragraphs, centered.
+28. After updating the fields in Microsoft Word, Daftar Isi lists Daftar Isi (I), Daftar Tabel (II), Daftar Gambar (III), and Riwayat Perubahan (IV) before `BAB 1 Pendahuluan` (1), and the Word navigation pane shows the four titles.
+29. In the docx, body paragraphs and list items are justified; table cells, captions, and code blocks are not.
 
 ## Constraints / Assumptions
 
@@ -211,6 +224,8 @@ None. This is a skill repository: there are no migrations, schemas, routers, or 
 
 <!-- newest first -->
 
+- **2026-12-10** — Body text: added R58 and AC29 (body paragraphs and list items justified; table cells, captions, code blocks, headings, and cover unchanged). Same grilling session as the lines below.
+- **2026-12-10** — Front pages: added R56-R57 and AC26-AC28 (order Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan; uppercase Roman numerals from I; the four titles become centered Heading 1 so they appear in Daftar Isi and the navigation pane). R23, R35, and AC13 revised to match. Same grilling session as the line below.
 - **2026-12-10** — New context: docx heading format fixes from a grilling session on the poc-puskarda output. Added R51-R55 and AC22-AC25 (centered two-line Chapter heading `BAB N` / title, centered `Lampiran`, numbered Subsection `N.N.N`, no `####`); R21 gained two checks; R33 now names the Subsection; R39 states `HHmm` is 24-hour local time and the docx name pattern is unchanged; Non-Goals exclude fixing existing drafts. `GLOSSARY.md` gained Subsection and the Chapter output label "BAB".
 
 - **2026-12-09** — Added R43-R50 and AC18-AC21 (English implementation, Indonesian output; ADR 0002), renamed script and reference files in R1, R19-R22, R38, R42, AC8, and translated the whole PRD to English using the `GLOSSARY.md` terms. Output labels and Indonesian word entries are kept as quoted literals.
