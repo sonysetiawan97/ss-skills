@@ -1,7 +1,8 @@
 # 03 — Front pages: order, uppercase Roman numerals, headings
 
 - **Date:** 2026-12-10
-- **Status:** ready
+- **Status:** done · unverified: manual Microsoft Word check of Daftar Isi entries I-IV and navigation pane (PRD AC28)
+- **Selesai:** 2026-12-10 · ss-skills@uncommitted
 - **Blocked by:** 02 — Centered Chapter and Appendix headings
 - **Source:** docs/spec/docx-heading-format.md
 

@@ -67,8 +67,8 @@ Urutan bagian dalam docx:
 | Bagian | Isi | Sumber |
 | :--- | :--- | :--- |
 | Sampul | Judul, nama aplikasi, deskripsi, penyusun, organisasi, tabel Versi, Tanggal, Status, Disusun Oleh, Diperiksa Oleh | Dibuat renderer dari frontmatter |
-| Riwayat Perubahan | Tabel Versi, Tanggal, Perubahan, Disusun Oleh | Ditulis di draf |
 | Daftar Isi, Daftar Tabel, Daftar Gambar | Daftar otomatis | Dibuat renderer |
+| Riwayat Perubahan | Tabel Versi, Tanggal, Perubahan, Disusun Oleh | Ditulis di draf (paling awal), dipindahkan renderer ke sini |
 | Bab 1 Pendahuluan | 1.1 Latar Belakang, 1.2 Ruang Lingkup | Ditulis di draf |
 | Bab 2 Arsitektur Sistem | 2.1 Diagram Arsitektur, 2.2 Tech Stack, 2.3 Aliran Data | Ditulis di draf |
 | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi | Ditulis di draf |
@@ -93,7 +93,7 @@ Tidak ada bab penutup. Penempatan isi: alur bisnis, aturan status, dan *cache* d
 ### Pembagian bagian dan penomoran halaman
 
 1. Sampul: tanpa penomoran.
-2. Halaman awal (Riwayat Perubahan, Daftar Isi, Daftar Tabel, Daftar Gambar): angka Romawi kecil, mulai dari i. Setiap bagian dimulai di halaman baru dengan judul tengah tebal 14 pt.
+2. Halaman awal (Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan): angka Romawi besar, mulai dari I dan berlanjut mengikuti halaman. Setiap bagian dimulai di halaman baru. Judulnya memakai gaya Judul 1 (Heading 1) di tengah, sama seperti `Lampiran`, sehingga muncul di Daftar Isi dan panel navigasi Word.
 3. Isi (Bab 1 dan seterusnya): angka Arab, mulai dari 1.
 
 ### Judul

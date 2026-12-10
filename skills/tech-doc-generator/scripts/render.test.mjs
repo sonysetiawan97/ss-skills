@@ -96,6 +96,8 @@ test('history and cover tables have no caption and no table-caption style', () =
   assert.ok(!/Tabel \d+\.\d+ (Versi|Riwayat)/.test(t));
   // 3 numbered table captions + 1 appendix = 4 styled paragraphs; cover/history add none
   assert.equal((x.match(/w:val="TableCaption"/g) || []).length, 4);
+  assert.ok(t.indexOf('|Riwayat Perubahan|') < t.indexOf('|Versi awal|'));
+  assert.ok(t.indexOf('|Daftar Gambar|') < t.indexOf('|Versi awal|'));
   assert.ok(t.indexOf('|Versi awal|') < t.indexOf('|Arsitektur Sistem|'));
 });
 
@@ -114,16 +116,27 @@ test('page breaks: new chapter and new section, first section continues the chap
   assert.equal(breaksBefore('Lampiran'), true);
   assert.equal(breaksBefore('A Rujukan'), false);
   assert.equal(breaksBefore('B Lain'), true);
-  for (const n of ['Daftar Isi', 'Daftar Tabel', 'Daftar Gambar']) assert.equal(breaksBefore(n), true, n);
+  assert.equal(breaksBefore('Daftar Isi'), false);
+  for (const n of ['Daftar Tabel', 'Daftar Gambar', 'Riwayat Perubahan']) assert.equal(breaksBefore(n), true, n);
 });
 
-test('sections: cover without footer, front pages lower-roman, body decimal from 1, header holds title and version', () => {
+test('front pages: Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan, each a centered Heading 1', () => {
+  const front = nonEmpty(xml(render('example.md').out));
+  const titles = front.filter((q) => /^(Daftar (Isi|Tabel|Gambar)|Riwayat Perubahan)$/.test(q.text));
+  assert.deepEqual(titles.map((q) => q.text), ['Daftar Isi', 'Daftar Tabel', 'Daftar Gambar', 'Riwayat Perubahan']);
+  for (const { p } of titles) {
+    assert.match(p, /<w:pStyle w:val="Heading1"\/>/);
+    assert.match(p, /<w:jc w:val="center"\/>/);
+  }
+});
+
+test('sections: cover without footer, front pages upper-roman from I, body decimal from 1, header holds title and version', () => {
   const r = render('layout.md');
   const x = xml(r.out);
   const sects = x.match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g);
   assert.equal(sects.length, 3);
   assert.ok(!/footerReference|headerReference/.test(sects[0]), 'cover has no header/footer');
-  assert.match(sects[1], /<w:pgNumType[^>]*w:fmt="lowerRoman"/);
+  assert.match(sects[1], /<w:pgNumType[^>]*w:fmt="upperRoman"[^>]*w:start="1"|<w:pgNumType[^>]*w:start="1"[^>]*w:fmt="upperRoman"/);
   assert.match(sects[2], /<w:pgNumType[^>]*w:fmt="decimal"[^>]*w:start="1"|<w:pgNumType[^>]*w:start="1"[^>]*w:fmt="decimal"/);
   for (const s of sects.slice(1)) {
     assert.match(s, /headerReference/);

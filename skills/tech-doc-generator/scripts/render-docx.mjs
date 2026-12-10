@@ -173,12 +173,12 @@ const frontPages = (history) => {
   const historyTable = history.find((t) => t.type === 'table');
   let firstPart = true;
   const section = (name, ...content) => { const breakBefore = !firstPart; firstPart = false;
-    return [new Paragraph({ pageBreakBefore: breakBefore, alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: name, bold: true, size: 28 })] }), ...content]; };
+    return [new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: breakBefore, alignment: AlignmentType.CENTER, children: [new TextRun(name)] }), ...content]; };
   return [
-    ...section(LABEL.history, ...(historyTable ? [markdownTable(historyTable)] : [])),
     ...section(LABEL.contents, new TableOfContents(LABEL.contents, { hyperlink: true, headingStyleRange: '1-3' })),
     ...section(LABEL.tableList, new TableOfContents(LABEL.tableList, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.tableCaptionStyle, 1)] })),
     ...section(LABEL.figureList, new TableOfContents(LABEL.figureList, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.figureCaptionStyle, 1)] })),
+    ...section(LABEL.history, ...(historyTable ? [markdownTable(historyTable)] : [])),
   ];
 };
 
@@ -213,7 +213,7 @@ const doc = new Document({
   ] },
   sections: [
     { properties: { page: page() }, children: cover(fm) },
-    section(NumberFormat.LOWER_ROMAN, frontPages(history)),
+    section(NumberFormat.UPPER_ROMAN, frontPages(history)),
     section(NumberFormat.DECIMAL, body(rest)),
   ],
 });
