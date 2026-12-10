@@ -6,8 +6,8 @@
 - **Source:** docs/spec/deployment-doc.md
 - **Selesai:** 2026-12-10 · ss-skills@uncommitted
 - **Catatan review (Suggestions):**
-  1. [clean:duplication] skills/deployment-doc/SKILL.md:8 — the flow is described as "those of `tech-doc-generator`" yet the file restates it; a standalone install cannot resolve that reference. Direction: drop the cross-reference.
-  2. [clean:comments] README.md:28 — double blank line left after the Trigger line. Direction: keep one.
+  1. [clean:duplication] skills/deployment-doc/SKILL.md:8 — the flow is described as "those of `tech-doc-generator`" yet the file restates it; a standalone install cannot resolve that reference. Direction: drop the cross-reference. **Fixed** in fd59e73.
+  2. [clean:comments] README.md:28 — double blank line left after the Trigger line. Direction: keep one. **Fixed** in 9bac2a9.
   3. Hand-run acceptance criteria were not executed by the reviewer; only `npm test` (drift test) was run and passes.
 
 ## What to build
