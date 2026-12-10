@@ -1,7 +1,8 @@
 # 02 — Deployment Guide Document Type in the shared code
 
 - **Date:** 2026-12-10
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-10 · ss-skills@uncommitted
 - **Blocked by:** 01 — Move the format code to shared/ with sync and drift test
 - **Source:** docs/spec/deployment-doc.md
 

@@ -229,3 +229,23 @@ test('markdown image with relative path is inserted with the caption from the fi
   assert.ok(x.includes('<w:drawing>'));
   assert.ok(x.indexOf('<w:drawing>') < x.lastIndexOf('Gambar 2.1 Arsitektur'));
 });
+
+test('deployment-guide: Item is Heading 4 bold italic, Daftar Isi covers 1-4, cover line differs', () => {
+  const r = render('deployment-guide.md');
+  assert.equal(r.status, 0, r.stderr);
+  const x = xml(r.out);
+  assert.match(x, /TOC [^<]*\\o &quot;1-4&quot;/);
+  assert.ok(text(x).includes('|untuk Tim Pengembang dan DevOps|'));
+  const item = paragraphs(x).find((q) => q.text === '4.1.4.1 Migrasi Basis Data');
+  assert.ok(item, 'Item paragraph');
+  assert.match(item.p, /<w:pStyle w:val="Heading4"\/>/);
+  assert.ok(!item.p.includes('w:pageBreakBefore') && !item.p.includes('w:val="center"'));
+  const s = spawnSync('unzip', ['-p', r.out, 'word/styles.xml'], { encoding: 'utf8' }).stdout;
+  assert.match(s, /w:styleId="Heading4"[\s\S]*?<w:b\/>[\s\S]*?<w:i\/>[\s\S]*?<w:sz w:val="22"\/>/);
+});
+
+test('unknown doc_type: renderer fails with an error', () => {
+  const r = render('unknown-doc-type.md');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /doc_type/);
+});

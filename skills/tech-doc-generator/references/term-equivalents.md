@@ -56,6 +56,7 @@ Write the foreign term in italics. Its equivalent is not used. The terms *frontm
 | waktu nyata | real-time |
 | tembolok | cache |
 | peladen | server |
+| kunci | key |
 
 ## Absorbed, written upright
 

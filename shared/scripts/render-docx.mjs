@@ -8,11 +8,12 @@ import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, Width
   HeadingLevel, AlignmentType, TableOfContents, StyleLevel, Header, Footer, PageNumber,
   NumberFormat, LevelFormat, ShadingType, ImageRun } from 'docx';
 import { marked } from 'marked';
+import { DEEPEST_HEADING } from './doc-types.mjs';
 
 // All Indonesian labels the document reader sees.
 const LABEL = {
   version: 'Versi', date: 'Tanggal', status: 'Status', preparedBy: 'Disusun Oleh', reviewedBy: 'Diperiksa Oleh',
-  preparedBySentence: 'Disusun oleh', forAudience: 'untuk Pengembang dan Pemilik Proyek', headerVersion: 'versi',
+  preparedBySentence: 'Disusun oleh', forAudience: { 'technical-document': 'untuk Pengembang dan Pemilik Proyek', 'deployment-guide': 'untuk Tim Pengembang dan DevOps' }, headerVersion: 'versi',
   chapter: 'Bab', table: 'Tabel', figure: 'Gambar',
   history: 'Riwayat Perubahan', contents: 'Daftar Isi', tableList: 'Daftar Tabel', figureList: 'Daftar Gambar',
   tableCaptionStyle: 'Judul Tabel', figureCaptionStyle: 'Judul Gambar',
@@ -56,7 +57,7 @@ function cover(fm) {
     centered(fm.app_name, { bold: true, size: 32 }),
     centered(fm.description),
     centered(`${LABEL.preparedBySentence} ${fm.author}`),
-    centered(LABEL.forAudience),
+    centered(LABEL.forAudience[docType]),
     ...(fm.organization ? [centered(fm.organization)] : []),
     new Table({ width: { size: 100, type: WidthType.PERCENTAGE },
       rows: [new TableRow({ children: columns.map(([k]) => cell(k, true)) }),
@@ -124,7 +125,7 @@ function mermaid(code) {
   return codeBlock(code);
 }
 
-const HEADING_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
+const HEADING_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4];
 
 // Column widths follow the longest cell text of each column (clamped), so a "No" column stays narrow.
 const TEXT_WIDTH = 9026;
@@ -155,7 +156,7 @@ function body(tokens) {
   let chapterNo = '0', counts = { [LABEL.table]: 0, [LABEL.figure]: 0 }, pendingTable = null;
   const numbered = (kind, text) => `${kind} ${chapterNo}.${++counts[kind]} ${text}`;
   for (const t of tokens) {
-    if (t.type === 'heading' && t.depth <= 3) {
+    if (t.type === 'heading' && t.depth <= deepest) {
       // The chapter comes from "<chapter label> N ..."; in an appendix, from the Section letter ("## A ...").
       const m = t.depth === 1 ? t.text.match(new RegExp(`^${LABEL.chapter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (\\d+)`)) : t.depth === 2 && chapterNo.startsWith('L') ? t.text.match(/^(\w+) /) : null;
       if (t.depth === 1) { chapterNo = m ? m[1] : 'L'; counts = { [LABEL.table]: 0, [LABEL.figure]: 0 }; }
@@ -189,7 +190,7 @@ const frontPages = (history) => {
   const section = (name, ...content) => { const breakBefore = !firstPart; firstPart = false;
     return [new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: breakBefore, alignment: AlignmentType.CENTER, children: [new TextRun(name)] }), ...content]; };
   return [
-    ...section(LABEL.contents, new TableOfContents(LABEL.contents, { hyperlink: true, headingStyleRange: '1-3' })),
+    ...section(LABEL.contents, new TableOfContents(LABEL.contents, { hyperlink: true, headingStyleRange: `1-${deepest}` })),
     ...section(LABEL.tableList, new TableOfContents(LABEL.tableList, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.tableCaptionStyle, 1)] })),
     ...section(LABEL.figureList, new TableOfContents(LABEL.figureList, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.figureCaptionStyle, 1)] })),
     ...section(LABEL.history, ...(historyTable ? [markdownTable(historyTable)] : [])),
@@ -202,6 +203,9 @@ const [, , draftPath, outputPath] = process.argv;
 if (!draftPath || !outputPath) fail('usage: node render-docx.mjs <draft.md> <output.docx>');
 const imgDir = join(dirname(resolve(draftPath)), 'img');
 const [fm, bodyText] = splitFrontmatter(readFileSync(draftPath, 'utf8'));
+const docType = fm.doc_type ?? 'technical-document';
+if (!(docType in DEEPEST_HEADING)) fail(`unknown doc_type "${docType}": use ${Object.keys(DEEPEST_HEADING).join(' or ')}`);
+const deepest = DEEPEST_HEADING[docType];
 const [history, rest] = splitHistory(marked.lexer(bodyText));
 const listLevels = [0, 1, 2].map((level) => ({ level, text: '%1.', alignment: AlignmentType.LEFT,
   style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } } }));
@@ -218,6 +222,7 @@ const doc = new Document({
       heading1: { run: { font: 'Arial', size: 32, bold: true, color: '000000' }, paragraph: { spacing: { before: 240, after: 160 }, keepNext: true } },
       heading2: { run: { font: 'Arial', size: 26, bold: true, color: '000000' }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
       heading3: { run: { font: 'Arial', size: 22, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
+      heading4: { run: { font: 'Arial', size: 22, bold: true, italics: true, color: '000000' }, paragraph: { spacing: { before: 160, after: 120 }, keepNext: true } },
     },
     paragraphStyles: [captionStyle('TableCaption', LABEL.tableCaptionStyle), captionStyle('FigureCaption', LABEL.figureCaptionStyle)],
   },

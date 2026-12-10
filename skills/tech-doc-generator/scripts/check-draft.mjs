@@ -2,6 +2,7 @@
 // Interim Draft checker: node check-draft.mjs <draft.md>. One finding per line: "line: problem: suggestion".
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { DEEPEST_HEADING } from './doc-types.mjs';
 
 const MAX_WORDS = 25;
 // Indonesian draft content: the heading that opens the change-history chapter.
@@ -48,18 +49,23 @@ export function check(text) {
   const findings = [];
   const report = (n, msg) => findings.push([n, msg]);
   const tableRe = /^\s*\|/, listRe = /^\s*([-*+]|\d+\.)\s/, captionRe = /^(table|figure):/;
-  let i = 0;
+  let i = 0, docType = 'technical-document';
   if (lines[0]?.trim() === '---') {
     i = lines.findIndex((l, n) => n > 0 && l.trim() === '---') + 1 || 0;
     for (let n = 1; n < i - 1; n++) {
       const key = lines[n].split(':')[0].trim();
       if (OLD_KEYS[key]) report(n + 1, `old Indonesian frontmatter key "${key}": use "${OLD_KEYS[key]}"`);
+      if (key === 'doc_type') {
+        const value = lines[n].slice(lines[n].indexOf(':') + 1).trim();
+        if (value in DEEPEST_HEADING) docType = value;
+        else if (value) report(n + 1, `unknown doc_type "${value}": use ${Object.keys(DEEPEST_HEADING).join(' or ')}`);
+      }
     }
   }
   const previousLine = (n) => { while (--n >= 0 && !lines[n].trim()); return n >= 0 ? lines[n] : ''; };
   const nextLine = (n) => { while (++n < lines.length && !lines[n].trim()); return lines[n] ?? ''; };
 
-  let inHistory = false, sectionLine = null, hasIntro = false, inAppendix = false, section = null, fence = null, paragraph = [];
+  let inHistory = false, sectionLine = null, hasIntro = false, inAppendix = false, section = null, subsection = null, fence = null, paragraph = [];
   const closeParagraph = () => {
     let sentence = [];
     for (const t of paragraph) {
@@ -103,6 +109,7 @@ export function check(text) {
         inAppendix = APPENDIX_HEADING.test(title.trim());
         section = null;
       }
+      if (depth <= 2) subsection = null;
       if (depth === 2) section = title.split(/\s/)[0];
       if (depth === 3 && !inAppendix) {
         const number = title.match(/^((\d+\.\d+)\.\d+)\s/);
@@ -110,7 +117,15 @@ export function check(text) {
         else if (number[2] !== section)
           report(n, `Subsection number "${number[1]}" does not match its parent Section ${section ?? '(none)'}: use the parent Section number as the first two parts`);
       }
-      if (depth >= 4) report(n, 'heading deeper than level 3: write it as a paragraph');
+      if (depth === 3) subsection = title.match(/^(\d+\.\d+\.\d+)\s/)?.[1] ?? null;
+      const deepest = DEEPEST_HEADING[docType];
+      if (depth > deepest) report(n, `heading deeper than level ${deepest}: write it as a paragraph`);
+      else if (depth === 4 && !inAppendix) {
+        const item = title.match(/^(\d+\.\d+\.\d+)\.\d+\s/);
+        if (!item) report(n, 'level-4 heading without an N.N.N.N number: number it as an Item');
+        else if (item[1] !== subsection)
+          report(n, `Item number "${title.split(/\s/)[0]}" does not match its parent Subsection ${subsection ?? '(none)'}: use the Subsection number as the first three parts`);
+      }
       if (heading[1].length <= 2) { sectionLine = heading[1].length === 2 ? n : null; hasIntro = false; }
     } else if (tableRe.test(l)) {
       closeParagraph();

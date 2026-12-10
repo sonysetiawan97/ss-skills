@@ -55,3 +55,26 @@ test('run through a symlinked folder: findings are still reported', () => {
   rmSync(dir, { recursive: true });
   assert.equal(r.status, 1, r.stdout);
 });
+
+test('deployment-guide: valid Item gives no finding; wrong parent, no number, depth 5 are reported; Lampiran is not checked', () => {
+  assert.equal(check('deployment-guide.md').status, 0);
+  const r = check('deployment-guide-problem.md');
+  assert.equal(r.status, 1);
+  const found = parse(r.stdout);
+  assert.deepEqual(found.map(([line]) => line), [22, 24, 26], r.stdout);
+  assert.match(found[0][1], /"4[.]1[.]3[.]1" does not match.*4[.]1[.]4/);
+  assert.match(found[1][1], /N\.N\.N\.N/);
+  assert.match(found[2][1], /deeper than level 4/);
+});
+
+test('unknown doc_type: exit 1 with a finding on the key line', () => {
+  const r = check('unknown-doc-type.md');
+  assert.equal(r.status, 1);
+  assert.ok(parse(r.stdout).some(([line, t]) => line === 9 && /doc_type "unknown"/.test(t)), r.stdout);
+});
+
+test('technical-document: "kunci" is reported with key as the term to use', () => {
+  const r = spawnSync('node', [script, fx('kunci.md')], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /equivalent "kunci" is not used: write \*key\*/);
+});
