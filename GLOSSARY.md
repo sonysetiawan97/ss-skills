@@ -1,6 +1,6 @@
-# tech-doc-generator
+# ss-skills
 
-General-purpose skill that composes a Technical Document as a docx for any project repository. Skill instructions and implementation are in English; the generated document is in Indonesian Standard Register.
+Agent skills that compose project documents as docx in Indonesian Standard Register: `tech-doc-generator` composes a Technical Document, `deployment-doc` composes a Deployment Guide. Skill instructions and implementation are in English. Both skills share the document format rules and differ in template.
 
 ## Language
 
@@ -65,8 +65,12 @@ A numbered second-level part within a Chapter, such as "2.1 Diagram Arsitektur".
 _Avoid_: subchapter, subbab
 
 **Subsection**:
-A numbered third-level part within a Section, such as "3.2.1 Ingress"; the deepest heading level allowed. Output label: "Sub-subbab".
+A numbered third-level part within a Section, such as "3.2.1 Ingress"; the deepest heading level allowed in a Technical Document. Output label: "Sub-subbab".
 _Avoid_: point, sub-subbab, level-3 heading
+
+**Item**:
+A numbered fourth-level part within a Subsection, such as "4.1.4.1 Migrasi Basis Data"; allowed only in a Deployment Guide, where it is the deepest heading level and appears in the Table of Contents. Output label: "Butir".
+_Avoid_: point, sub-sub-subbab, level-4 heading
 
 **Table Caption**:
 Text numbered per Chapter above a table, such as "Tabel 3.2 Daftar endpoint", listed in the List of Tables. Output label: "Judul Tabel".
@@ -79,3 +83,33 @@ _Avoid_: figure title, legend
 **Appendix**:
 The part after the last Chapter that holds the key terms (Istilah Penting). Output label: "Lampiran".
 _Avoid_: attachment, annex, Technical Appendix
+
+## Deployment Guide
+
+**Deployment Guide**:
+A docx, composed by `deployment-doc`, that tells the next development team how to install, configure, and run one App on a UNIX host; DevOps is a secondary reader.
+_Avoid_: deployment doc, runbook, installation manual
+
+**App**:
+The backend or the frontend of a system, documented by one run of `deployment-doc`; a backend and a frontend are never combined in one Deployment Guide.
+_Avoid_: project, repo, system
+
+**Service**:
+One process of an App that runs on its own, such as an API or a worker; several Services of one App go into one Deployment Guide only when the Author asks.
+_Avoid_: component, module, app
+
+**Run Mode**:
+The way an App is run: Direct Install or Docker. The Author chooses exactly one Run Mode per Environment when the skill starts.
+_Avoid_: deploy method, deployment type
+
+**Direct Install**:
+Running the App directly on a UNIX host (Linux or macOS) after installing its requirements on that host, without containers. Output label: "Instalasi Langsung".
+_Avoid_: baremetal, native, manual install
+
+**Environment**:
+A place where the App runs with its own configuration values, such as local or staging; each Environment is one Chapter of the Deployment Guide. Output label: "Lingkungan".
+_Avoid_: stage, server, env
+
+**Configuration Table**:
+The table with columns "Key", "Nilai Bawaan", "Deskripsi" that lists every configuration key the App reads, including keys that point to another App; a secret key's default is always "–".
+_Avoid_: env table, variable list, dependency table
