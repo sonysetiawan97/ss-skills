@@ -202,7 +202,7 @@ The next development team that takes over an App also needs to know how to insta
 
 68. Besides the fields of R7, the Author makes three choices in this order:
     1. The App: the backend or the frontend. A backend and a frontend are never combined; a repository with both needs two runs.
-    2. When the App has more than one Service: whether the Services are combined in one guide. They are combined only when the Author asks; otherwise each Service gets its own run.
+    2. When the App has more than one Service: whether the Services are combined in one guide. They are combined only when the Author asks; otherwise each Service gets its own run, and its Document Title gets the suffix ": <Service>" (as R13), so the slug and draft differ per Service.
     3. The Environments to document, with exactly one Run Mode (Direct Install or Docker) per Environment. At least one Environment is chosen.
 69. The skill detects Environments from repository evidence such as `.env.<environment>`, `docker-compose.<environment>.yml`, and CI jobs per branch. The default choice is Lokal and Staging. Produksi is documented only when the Author gives its information.
 70. A Run Mode needs evidence in the repository:
@@ -305,6 +305,8 @@ None. This is a skill repository: there are no migrations, schemas, routers, or 
 ## Changelog
 
 <!-- newest first -->
+
+- **2026-12-10** — R68: a Service documented in its own run gets the title suffix ": <Service>" (as R13), so separate Service runs no longer share one slug and draft. Closes the last open point of `docs/spec/deployment-doc.md`.
 
 - **2026-12-10** — Settled the four open `deployment-doc` points while writing its spec: R62 now uses the frontmatter key `doc_type` (profile per Document Type: heading depth, cover line); R28 adds the Deployment Guide cover line "untuk Tim Pengembang dan DevOps"; R59-R60 list the files in `shared/` and the root `package.json`; R77 keeps 4.x.4.1 with evidence when there is no database; R81 sets the Item style (Heading 4, 11 pt bold italic).
 

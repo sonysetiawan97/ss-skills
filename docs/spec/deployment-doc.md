@@ -93,7 +93,7 @@ A second skill also raises a maintenance problem. Both skills must share one doc
 - **Output**: `docs/deployment-doc/<slug>.md`, images in `docs/deployment-doc/img/`, and `docs/deployment-doc/YYYYMMDD-HHmm-<slug>.docx` per render. The slug rule is the one of `tech-doc-generator`.
 - **Initial Summary**: the fields of `tech-doc-generator` (Author, Document Title with default "Panduan Deployment <nama App>", application name, organization, Data Sources, Sections with missing information), then three choices in this order:
   1. The App: the backend or the frontend, never both.
-  2. When the App has more than one Service: combine them in one guide only when the Author asks; otherwise each Service gets its own run.
+  2. When the App has more than one Service: combine them in one guide only when the Author asks; otherwise each Service gets its own run, and its Document Title gets the suffix ": <Service>" (for example "Panduan Deployment Billing API: worker"), as `tech-doc-generator` does (PRD R13). The slug and file names derive from the suffixed title, so each Service has its own draft. A combined guide, or an App with one Service, uses the title without a suffix.
   3. The Environments, detected from `.env.<environment>`, `docker-compose.<environment>.yml`, and CI jobs per branch. Default Lokal and Staging; Produksi only with the Author's information. Exactly one Run Mode per Environment; at least one Environment.
 - **Run Mode evidence**: Docker needs a `Dockerfile` or `docker-compose*.yml` for the App; Direct Install needs a way to run without a container (`package.json` scripts, an entry point with its manifest such as `go.mod`, a `Makefile`, or README instructions). A chosen Run Mode without evidence is reported to the Author, who chooses again. The skill never writes a `Dockerfile`.
 - **`references/deployment.md`** holds:
@@ -155,7 +155,7 @@ A second skill also raises a maintenance problem. Both skills must share one doc
 
 ## Further Notes
 
-- **Open, not decided: the Document Title when Services are not combined.** When the Author keeps the Services of one App separate, each Service gets its own run, but every run would get the same default title "Panduan Deployment <nama App>", the same slug, and the same draft path, so the second run would be taken for a re-composition of the first. `tech-doc-generator` solves the same case with the suffix ": <service>" (PRD R13). Settle this with the Author before implementing the Initial Summary step.
+- The ": <Service>" title suffix (Initial Summary, choice 2) exists because separate Service runs would otherwise share one slug, and the second run would be taken for a re-composition of the first.
 - The skill README of `tech-doc-generator` tells developers to run `npm test` in `skills/tech-doc-generator/scripts`. After the move, format work and tests happen in `shared/scripts/`; update that README and the repo README Development section.
 - The renderer currently ignores headings of depth 4 or more without a warning. For `technical-document` this stays safe because the checker rejects them before the Review Gate.
 - Unproven assumption carried from the PRD: Word shows a Chapter heading with a line break as one Daftar Isi line. Item headings add no new assumption beyond AC39.
