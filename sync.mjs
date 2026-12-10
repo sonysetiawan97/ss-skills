@@ -1,6 +1,7 @@
 // Copies every file under shared/ into every folder under skills/. Skips node_modules.
-import { cpSync, readdirSync, statSync } from 'node:fs';
+import { cpSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = import.meta.dirname;
 export const sharedDir = join(root, 'shared');
@@ -18,7 +19,7 @@ export function skillNames() {
   return readdirSync(skillsDir).filter((n) => statSync(join(skillsDir, n)).isDirectory());
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   for (const skill of skillNames())
     for (const f of sharedFiles())
       cpSync(join(sharedDir, f), join(skillsDir, skill, f), { recursive: true });
