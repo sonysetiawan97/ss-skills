@@ -57,12 +57,16 @@ The minimum list of Chapters and Sections for a backend repository's Technical D
 _Avoid_: skeleton, outline, structure
 
 **Chapter**:
-A numbered first-level part of the document body, such as "Bab 2 Arsitektur Sistem". Output label: "Bab".
+A numbered first-level part of the document body, such as "Bab 2 Arsitektur Sistem". Output label: "BAB".
 _Avoid_: part, bab
 
 **Section**:
 A numbered second-level part within a Chapter, such as "2.1 Diagram Arsitektur". Output label: "Subbab".
-_Avoid_: subchapter, subsection, subbab
+_Avoid_: subchapter, subbab
+
+**Subsection**:
+A numbered third-level part within a Section, such as "3.2.1 Ingress"; the deepest heading level allowed. Output label: "Sub-subbab".
+_Avoid_: point, sub-subbab, level-3 heading
 
 **Table Caption**:
 Text numbered per Chapter above a table, such as "Tabel 3.2 Daftar endpoint", listed in the List of Tables. Output label: "Judul Tabel".
@@ -73,5 +77,5 @@ Text numbered per Chapter below a figure or diagram, such as "Gambar 2.1 Arsitek
 _Avoid_: figure title, legend
 
 **Appendix**:
-The part after the last Chapter that holds the key terms. Output label: "Lampiran".
+The part after the last Chapter that holds the key terms (Istilah Penting). Output label: "Lampiran".
 _Avoid_: attachment, annex, Technical Appendix

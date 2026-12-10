@@ -19,7 +19,7 @@ The Author runs the `tech-doc-generator` skill in the project repository. The sk
 5. Stop at the Review Gate.
 6. After approval, render a timestamped docx with `render-docx.mjs`.
 
-The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, List of Tables, and List of Figures that Word fills, "Bab 1" to "Bab 5", and "Lampiran A" to "Lampiran D". The same skill will later also serve frontend (ADR 0001); this version is backend only.
+The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, List of Tables, and List of Figures that Word fills, "Bab 1" to "Bab 5", and "Lampiran A". The same skill will later also serve frontend (ADR 0001); this version is backend only.
 
 ## User Stories
 
@@ -40,7 +40,7 @@ The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, Li
 15. As an Author, I want to be asked to paste the content when the source is a private URL, so that the skill does not fail silently.
 16. As an Author, I want the skill to keep asking until the information is clear, so that no part is half correct.
 17. As a reader, I want a Section that does not apply to stay in the document with evidence, so that I know it is really absent, not missed.
-18. As a reader of the printed document, I want no references to repository files and a complete API list, so that the document stands alone.
+18. As a reader, I want a document with a complete API list, no references to repository files, and an Appendix A that holds the key terms (Istilah Penting), so that the document stands alone and I know its vocabulary.
 19. As a reader, I want all Technical Documents to use the same Chapters and Sections, so that I know where each piece of information is in any project.
 20. As a project owner, I want 1.1 "Latar Belakang" and 1.2 "Ruang Lingkup" taken from the `README`, PRD, ADRs, and project glossary, so that the reason for the application is recorded.
 21. As a developer, I want the architecture diagram, the Tech Stack in a table, and the data flow in Chapter 2, so that I quickly understand the shape of the system.
@@ -96,6 +96,7 @@ The resulting docx holds the cover, "Riwayat Perubahan", a Table of Contents, Li
 - The Interim Draft has the fixed name `<slug>.md`; the docx is named `YYYYMMDD-HHmm-<slug>.docx` (R37, R39).
 - Re-composition raises the minor version and adds one "Riwayat Perubahan" row, with a summary of the changed parts shown at the Review Gate (R40).
 - A change requested at the Review Gate goes through `check-draft.mjs` again before it is shown again (R38).
+- The Appendix holds only A Istilah Penting (R18).
 - The document never cites repository files or paths, and never lists documentation mismatches (R18).
 
 ## Testing Decisions

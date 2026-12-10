@@ -8,7 +8,7 @@ The document contains these parts in order. It has no closing chapter ("Penutup"
 
 | Part | Content |
 |---|---|
-| Front matter | Cover, Riwayat Perubahan, Daftar Isi, Daftar Tabel, Daftar Gambar. Only Riwayat Perubahan is written in the draft; the renderer builds the rest. |
+| Front matter | Cover, Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan. Only Riwayat Perubahan is written in the draft; the renderer builds the rest. |
 | Bab 1 Pendahuluan | 1.1 Latar Belakang, 1.2 Ruang Lingkup |
 | Bab 2 Arsitektur Sistem | 2.1 Diagram Arsitektur (diagram), 2.2 Tech Stack (table), 2.3 Aliran Data |
 | Bab 3 Spesifikasi Teknis | 3.1 Desain Basis Data (ERD), 3.2 API, 3.3 Integrasi |

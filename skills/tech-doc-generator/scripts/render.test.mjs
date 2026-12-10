@@ -38,10 +38,21 @@ test('draft with an old Indonesian key fails naming the English key it lacks', (
 
 test('headings 1-3 and paragraphs appear verbatim', () => {
   const x = xml(render('example.md').out);
-  for (const s of ['Bab 1 Pendahuluan', '1.1 Latar Belakang', '1.1.1 Rincian',
+  for (const s of ['BAB 1', 'Pendahuluan', '1.1 Latar Belakang', '1.1.1 Rincian',
     'Aplikasi ini dibuat untuk keperluan pengujian.'])
     assert.ok(text(x).includes(`|${s}|`), `missing: ${s}`);
   for (const h of ['Heading1', 'Heading2', 'Heading3']) assert.ok(x.includes(`w:val="${h}"`));
+});
+
+test('chapter heading is centered "BAB N" / title, Lampiran centered, lower headings not centered', () => {
+  const find = (fixture, title) => { const q = paragraphs(xml(render(fixture).out)).find((r) => r.text === title); assert.ok(q, title); return q.p; };
+  const centeredH1 = (p) => { assert.match(p, /<w:pStyle w:val="Heading1"\/>/); assert.match(p, /<w:jc w:val="center"\/>/); };
+  const chapter = find('example.md', 'BAB 1Pendahuluan');
+  centeredH1(chapter);
+  assert.match(chapter, />BAB 1<\/w:t>[\s\S]*?<w:br\/>[\s\S]*?>Pendahuluan<\/w:t>/);
+  centeredH1(find('layout.md', 'Lampiran'));
+  for (const title of ['1.1 Latar Belakang', '1.1.1 Rincian'])
+    assert.ok(!find('example.md', title).includes('w:val="center"'), title);
 });
 
 test('organization is optional, empty reviewed_by gives an empty cell', () => {
@@ -85,7 +96,9 @@ test('history and cover tables have no caption and no table-caption style', () =
   assert.ok(!/Tabel \d+\.\d+ (Versi|Riwayat)/.test(t));
   // 3 numbered table captions + 1 appendix = 4 styled paragraphs; cover/history add none
   assert.equal((x.match(/w:val="TableCaption"/g) || []).length, 4);
-  assert.ok(t.indexOf('|Versi awal|') < t.indexOf('|Bab 2 Arsitektur Sistem|'));
+  assert.ok(t.indexOf('|Riwayat Perubahan|') < t.indexOf('|Versi awal|'));
+  assert.ok(t.indexOf('|Daftar Gambar|') < t.indexOf('|Versi awal|'));
+  assert.ok(t.indexOf('|Versi awal|') < t.indexOf('|Arsitektur Sistem|'));
 });
 
 // Splits document.xml into paragraphs, each with its plain text.
@@ -98,21 +111,42 @@ test('page breaks: new chapter and new section, first section continues the chap
   const breaksBefore = (title) => { const q = paragraphs(x).find((r) => r.text === title); assert.ok(q, title); return q.p.includes('<w:pageBreakBefore'); };
   assert.equal(breaksBefore('2.1 Satu'), false);
   assert.equal(breaksBefore('2.2 Dua'), true);
-  assert.equal(breaksBefore('Bab 3 Rancangan'), true);
+  assert.equal(breaksBefore('BAB 3Rancangan'), true);
   assert.equal(breaksBefore('3.1 Data'), false);
   assert.equal(breaksBefore('Lampiran'), true);
   assert.equal(breaksBefore('A Rujukan'), false);
   assert.equal(breaksBefore('B Lain'), true);
-  for (const n of ['Daftar Isi', 'Daftar Tabel', 'Daftar Gambar']) assert.equal(breaksBefore(n), true, n);
+  assert.equal(breaksBefore('Daftar Isi'), false);
+  for (const n of ['Daftar Tabel', 'Daftar Gambar', 'Riwayat Perubahan']) assert.equal(breaksBefore(n), true, n);
 });
 
-test('sections: cover without footer, front pages lower-roman, body decimal from 1, header holds title and version', () => {
+test('front pages: Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan, each a centered Heading 1', () => {
+  const front = nonEmpty(xml(render('example.md').out));
+  const titles = front.filter((q) => /^(Daftar (Isi|Tabel|Gambar)|Riwayat Perubahan)$/.test(q.text));
+  assert.deepEqual(titles.map((q) => q.text), ['Daftar Isi', 'Daftar Tabel', 'Daftar Gambar', 'Riwayat Perubahan']);
+  for (const { p } of titles) {
+    assert.match(p, /<w:pStyle w:val="Heading1"\/>/);
+    assert.match(p, /<w:jc w:val="center"\/>/);
+  }
+});
+
+test('body paragraphs and list items are justified; table cells, captions and code lines are not', () => {
+  const justified = (fixture, s) => { const q = paragraphs(xml(render(fixture).out)).find((r) => r.text.startsWith(s)); assert.ok(q, s); return q.p.includes('<w:jc w:val="both"/>'); };
+  assert.ok(justified('example.md', 'Aplikasi ini dibuat'));
+  for (const s of ['Teks tebal', 'butir satu', 'butir anak', 'butir cucu', 'nomor satu', 'nomor anak'])
+    assert.equal(justified('layout.md', s), true, s);
+  assert.equal(justified('layout.md', 'const a = 1;'), false);
+  for (const s of ['Node', 'Tabel 2.1 Tech Stack', 'Gambar 2.1 Arsitektur'])
+    assert.equal(justified('captions-lists.md', s), false, s);
+});
+
+test('sections: cover without footer, front pages upper-roman from I, body decimal from 1, header holds title and version', () => {
   const r = render('layout.md');
   const x = xml(r.out);
   const sects = x.match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g);
   assert.equal(sects.length, 3);
   assert.ok(!/footerReference|headerReference/.test(sects[0]), 'cover has no header/footer');
-  assert.match(sects[1], /<w:pgNumType[^>]*w:fmt="lowerRoman"/);
+  assert.match(sects[1], /<w:pgNumType[^>]*w:fmt="upperRoman"[^>]*w:start="1"|<w:pgNumType[^>]*w:start="1"[^>]*w:fmt="upperRoman"/);
   assert.match(sects[2], /<w:pgNumType[^>]*w:fmt="decimal"[^>]*w:start="1"|<w:pgNumType[^>]*w:start="1"[^>]*w:fmt="decimal"/);
   for (const s of sects.slice(1)) {
     assert.match(s, /headerReference/);

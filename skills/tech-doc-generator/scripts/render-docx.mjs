@@ -72,13 +72,13 @@ const runs = (toks, st = {}) => toks.flatMap((k) =>
       : k.type === 'codespan' ? [new TextRun({ ...st, text: decodeEntities(k.text), font: 'Consolas', size: 20 })]
         : k.type === 'br' ? [new TextRun({ break: 1 })]
           : k.tokens ? runs(k.tokens, st) : [new TextRun({ ...st, text: decodeEntities(k.text ?? k.raw) })]);
-const paragraphOf = (t) => new Paragraph({ children: runs(t.tokens) });
+const paragraphOf = (t) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs(t.tokens) });
 
 let listCounter = 0;
 function list(t, level = 0, instance = ++listCounter) {
   return t.items.flatMap((it) => it.tokens.flatMap((k) =>
     k.type === 'list' ? list(k, level + 1)
-      : k.tokens ? [new Paragraph({ children: runs(k.tokens), spacing: { after: 80 },
+      : k.tokens ? [new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs(k.tokens), spacing: { after: 80 },
         numbering: { reference: t.ordered ? 'numbered' : 'bullet', level: Math.min(level, 2), instance } })] : []));
 }
 
@@ -163,7 +163,11 @@ function body(tokens) {
       const breakBefore = !first && (t.depth === 1 || (t.depth === 2 && subSeen));
       if (t.depth === 1) subSeen = false; else if (t.depth === 2) subSeen = true;
       first = false;
-      out.push(new Paragraph({ heading: HEADING_LEVELS[t.depth - 1], pageBreakBefore: breakBefore, children: [new TextRun(t.text)] }));
+      // One paragraph for "BAB N" / title, so Daftar Isi keeps one entry per Chapter.
+      const title = t.depth === 1 && m ? t.text.slice(m[0].length).trim() : '';
+      const children = title ? [new TextRun(`${LABEL.chapter.toUpperCase()} ${m[1]}`), new TextRun({ text: title, break: 1 })] : [new TextRun(t.text)];
+      out.push(new Paragraph({ heading: HEADING_LEVELS[t.depth - 1], pageBreakBefore: breakBefore,
+        alignment: t.depth === 1 ? AlignmentType.CENTER : undefined, children }));
     } else if (t.type === 'paragraph' && t.text.startsWith(MARKER.table)) pendingTable = t.text.slice(MARKER.table.length);
     else if (t.type === 'paragraph' && t.text.startsWith(MARKER.figure)) out.push(caption('FigureCaption', numbered(LABEL.figure, t.text.slice(MARKER.figure.length))));
     else if (t.type === 'table') {
@@ -183,12 +187,12 @@ const frontPages = (history) => {
   const historyTable = history.find((t) => t.type === 'table');
   let firstPart = true;
   const section = (name, ...content) => { const breakBefore = !firstPart; firstPart = false;
-    return [new Paragraph({ pageBreakBefore: breakBefore, alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: name, bold: true, size: 28 })] }), ...content]; };
+    return [new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: breakBefore, alignment: AlignmentType.CENTER, children: [new TextRun(name)] }), ...content]; };
   return [
-    ...section(LABEL.history, ...(historyTable ? [markdownTable(historyTable)] : [])),
     ...section(LABEL.contents, new TableOfContents(LABEL.contents, { hyperlink: true, headingStyleRange: '1-3' })),
     ...section(LABEL.tableList, new TableOfContents(LABEL.tableList, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.tableCaptionStyle, 1)] })),
     ...section(LABEL.figureList, new TableOfContents(LABEL.figureList, { hyperlink: true, stylesWithLevels: [new StyleLevel(LABEL.figureCaptionStyle, 1)] })),
+    ...section(LABEL.history, ...(historyTable ? [markdownTable(historyTable)] : [])),
   ];
 };
 
@@ -223,7 +227,7 @@ const doc = new Document({
   ] },
   sections: [
     { properties: { page: page() }, children: cover(fm) },
-    section(NumberFormat.LOWER_ROMAN, frontPages(history)),
+    section(NumberFormat.UPPER_ROMAN, frontPages(history)),
     section(NumberFormat.DECIMAL, body(rest)),
   ],
 });

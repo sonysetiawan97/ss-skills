@@ -16,7 +16,7 @@ The Interim Draft content is written in Indonesian Standard Register. `scripts/c
 
 1. Put a `table: <title>` line directly above every table. Put a `figure: <title>` line directly below every figure or `mermaid` block. One blank line between is allowed. The table under `# Riwayat Perubahan` has no caption line.
 2. Order the content of every Section: introductory paragraph, then table or figure, then an explanatory paragraph.
-3. Write Chapter and Section titles with a capital letter at the start of each word except function words. Titles of level three and below capitalize only the first word.
+3. Write Chapter and Section titles with a capital letter at the start of each word except function words. Level-three titles capitalize only the first word.
 
 ## What `check-draft.mjs` checks
 
@@ -28,3 +28,5 @@ Code blocks, inline code, frontmatter, and the table under `# Riwayat Perubahan`
 - tables or figures without a caption
 - Sections without an introductory paragraph before their first table or figure
 - old Indonesian frontmatter keys (the finding names the English key to use)
+- level-three headings without an `N.N.N` number, or with a number that does not match the parent Section (not checked under `# Lampiran`)
+- headings of level four or deeper

@@ -46,3 +46,20 @@ graph TD
 figure: Alur Data Utama
 
 Diagram di atas menunjukkan arah data.
+
+### 1.2.1 Arah Data
+
+Data bergerak dari komponen pertama ke komponen kedua.
+
+```md
+### Contoh
+#### Contoh
+```
+
+# Lampiran
+
+## A Istilah Penting
+
+### Istilah Tambahan
+
+Bagian ini menjelaskan istilah tambahan.
