@@ -1,0 +1,11 @@
+{
+  "name": "ss-skills-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "^11.4.0",
+    "docx": "9.16.2",
+    "marked": "^15.0.0"
+  }
+}

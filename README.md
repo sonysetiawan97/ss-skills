@@ -15,16 +15,17 @@ Composes a backend Technical Document ("Dokumen Teknis") as a docx for any proje
 
 Trigger: ask the agent for a technical document, tech doc, or backend documentation docx for a repo.
 
-### deployment-doc (in design)
+### deployment-doc
 
-Will compose a Deployment Guide ("Panduan Deployment") for one App, the backend or the frontend: how to install, configure, and run it in each Environment, with Direct Install or Docker.
+Composes a Deployment Guide ("Panduan Deployment") for one App, the backend or the frontend: how to install, configure, and run it in each Environment, with Direct Install or Docker.
 
 - Readers: the next development team, then DevOps.
 - The Author chooses the App, the Environments, and one Run Mode per Environment.
 - The skill reads the repo only and never runs install, build, or Docker commands.
 - Output: `docs/deployment-doc/` of the documented repo.
 
-Not installable yet. Decisions are in `docs/prd.md` (R59-R81), `GLOSSARY.md`, and ADR 0003.
+Trigger: ask the agent for a deployment guide, panduan deployment, or how to run an app locally or on staging.
+
 
 ## Install
 
@@ -32,6 +33,7 @@ Install from [skills.sh](https://skills.sh):
 
 ```sh
 npx skills add sonysetiawan97/ss-skills --skill tech-doc-generator
+npx skills add sonysetiawan97/ss-skills --skill deployment-doc
 ```
 
 ## Usage
@@ -65,6 +67,8 @@ The synced copies are committed, because `npx skills add` installs one skill fol
 | :--- | :--- |
 | `skills/tech-doc-generator/SKILL.md` | Skill flow and hard rules |
 | `skills/tech-doc-generator/references/backend.md` | Backend Template (the skill's own file) |
+| `skills/deployment-doc/SKILL.md` | Deployment Guide skill flow and hard rules |
+| `skills/deployment-doc/references/deployment.md` | Deployment Guide Template (the skill's own file) |
 | `shared/` | Source of `scripts/` and `references/` (renderer, checker, tests, language rules, term equivalents) |
 | `skills/<name>/scripts/`, `skills/<name>/references/` | Copies of `shared/`, written by `npm run sync` |
 | `sync.mjs`, `sync.test.mjs` | `npm run sync` and the drift test |
