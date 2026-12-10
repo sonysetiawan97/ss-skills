@@ -20,6 +20,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 - Filling in page numbers of the List of Contents, List of Tables, and List of Figures without Microsoft Word. Updating fields through LibreOffice is deferred.
 - Rendering diagrams through an online service.
 - Writing to a database, or to repository files other than `docs/tech-doc/` in the documented repository.
+- Fixing existing Interim Drafts that hold unnumbered level-3 headings. The Author re-composes them with the skill.
 
 ## Users / Actors
 
@@ -82,6 +83,8 @@ Developers need to compose a Technical Document as a docx for every backend proj
     - sentences longer than 25 words
     - a table or figure without a caption
     - a Section without an introductory paragraph before its first table or figure
+    - a `###` heading without an `N.N.N` number, or with a number whose first two parts differ from its parent Section (R54)
+    - any heading deeper than level 3 (R55)
 22. The Interim Draft must be clean according to `check-draft.mjs` before the Review Gate. A finding that is left in place must come with a reason shown at the Review Gate.
 
 ### Backend Template
@@ -119,7 +122,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 30. Every table gets a Table Caption above it and every figure or diagram gets a Figure Caption below it. Numbering is per Chapter (Tabel 3.2, Gambar 2.1), and all of them are listed in the List of Tables or List of Figures.
 31. The content of every Section is in order: introductory paragraph, then table or figure, then an explanatory paragraph that describes it.
 32. Every Chapter and Section starts on a new page, except the first Section, which continues directly after its Chapter heading. Every front-page part and every Appendix also starts on a new page.
-33. Chapter and Section headings capitalize the first letter of each word except function words. Headings of the third level and below capitalize only the first letter.
+33. Chapter and Section headings capitalize the first letter of each word except function words. Subsection headings capitalize only the first letter.
 34. Style: A4 paper, Arial 11, line spacing 1.15, margins 2.54 cm. Chapter heading 16 pt bold, Section heading 13 pt bold. Code uses Consolas 9 on a gray background, and table headers have a gray background.
 35. Page numbering: the cover has no number, Riwayat Perubahan through Daftar Gambar use lowercase Roman numerals, Chapters and Appendices use Arabic numerals starting at 1. The page header holds the Document Title and version.
 36. Daftar Isi, Daftar Tabel, and Daftar Gambar are written as Word fields that are filled when the file is opened in Microsoft Word.
@@ -128,7 +131,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 
 37. The Interim Draft is saved at `docs/tech-doc/<slug>.md` and images in `docs/tech-doc/img/`. `<slug>` is derived from the Document Title: lowercase, and every run of characters other than letters and digits becomes one hyphen. The Interim Draft name does not change between compositions.
 38. Review Gate: after the Interim Draft is clean, the skill stops, shows the draft path, and renders the docx only after the Author approves. If the Author asks for a change, the skill changes the Interim Draft, runs `check-draft.mjs` again, then returns to the Review Gate.
-39. The docx is saved at `docs/tech-doc/YYYYMMDD-HHmm-<slug>.docx` on every render. Earlier renders are not overwritten.
+39. The docx is saved at `docs/tech-doc/YYYYMMDD-HHmm-<slug>.docx` on every render. `HHmm` is the local time in 24-hour format; the skill README explains the prefix with an example. Earlier renders are not overwritten, and earlier docx names are not changed.
 40. The version is stored in the Interim Draft frontmatter. The first composition has the value 1.0. Every re-composition:
     - updates the existing Interim Draft
     - raises the minor version (1.0 → 1.1)
@@ -151,6 +154,14 @@ Developers need to compose a Technical Document as a docx for every backend proj
 48. In `references/term-equivalents.md`, section headings, column names, and explanations are English; the Indonesian word entries are unchanged. `check-draft.mjs` parses the English headings.
 49. There is no compatibility layer for old drafts. `check-draft.mjs` rejects old Indonesian frontmatter keys with a message naming the English replacement. The re-composition step in `SKILL.md` tells the agent to migrate the keys once.
 50. Behavior does not change. The refactor is verified by the test suite run before and after, and by comparing the text of `document.xml` from a docx rendered from `example.md` before and after.
+
+### Heading layout and Subsection numbering
+
+51. A Chapter heading is written in the draft as `# Bab N <title>` (unchanged). The renderer outputs it as one Heading 1 paragraph, centered, on two lines: `BAB N` (label in capitals), then the title as written in the draft.
+52. The `# Lampiran` heading is rendered centered on one line, with its text as written ("Lampiran", not capitalized). Section and Subsection headings stay left-aligned.
+53. Daftar Isi holds one entry per Chapter, on one line: `BAB N <title>`.
+54. Every `###` heading is a Subsection and is numbered `N.N.N <title>`: the first two parts are its parent Section's number, for example `### 3.2.1 Ingress` under `## 3.2 API`. A point not important enough for a number is written as a paragraph, not as a heading. `SKILL.md` states this rule.
+55. Level 3 is the deepest heading level. `####` and deeper headings are not allowed in the draft.
 
 ## Acceptance Criteria
 
@@ -175,6 +186,10 @@ Developers need to compose a Technical Document as a docx for every backend proj
 19. A draft with the old key `judul:` makes `check-draft.mjs` exit 1 with a finding that names `title`.
 20. The text of `document.xml` from `example.md` rendered after the refactor equals the text rendered before it, except for the English-named keys in the input.
 21. The test suite passes before and after the refactor.
+22. In the docx, the Bab 2 heading is centered, with `BAB 2` on the first line and `Arsitektur Sistem` on the second; `Lampiran` is centered on one line; `2.1` and `3.2.1` headings are left-aligned.
+23. After updating the fields in Microsoft Word, Daftar Isi shows `BAB 2 Arsitektur Sistem` as one entry on one line.
+24. On a test draft that holds `### Ingress` under `## 3.2 API`, `### 3.3.1 Dlq` under `## 3.2 API`, and a `####` heading, `check-draft.mjs` reports three findings with their line numbers; `### 3.2.1 Ingress` under `## 3.2 API` reports none.
+25. The skill README explains that `1141` in `20261209-1141-<slug>.docx` means 11.41 local time, 24-hour format.
 
 ## Constraints / Assumptions
 
@@ -185,6 +200,7 @@ Developers need to compose a Technical Document as a docx for every backend proj
 - Unproven assumptions that must be tested during implementation:
   - mermaid-cli can use the local Chrome
   - the standard-word list in R20 matches KBBI VI online
+- Unproven assumption: Microsoft Word shows a Chapter heading that holds a line break as one line in Daftar Isi (R53). If it does not, the renderer must use another way to split the two lines.
 - Frontmatter key names other than `title`, `app_name`, `author`, and `reviewed_by` (R45) were derived by direct translation, not stated in the session; confirm them before implementation.
 
 ## Companion Docs
@@ -194,6 +210,8 @@ None. This is a skill repository: there are no migrations, schemas, routers, or 
 ## Changelog
 
 <!-- newest first -->
+
+- **2026-12-10** — New context: docx heading format fixes from a grilling session on the poc-puskarda output. Added R51-R55 and AC22-AC25 (centered two-line Chapter heading `BAB N` / title, centered `Lampiran`, numbered Subsection `N.N.N`, no `####`); R21 gained two checks; R33 now names the Subsection; R39 states `HHmm` is 24-hour local time and the docx name pattern is unchanged; Non-Goals exclude fixing existing drafts. `GLOSSARY.md` gained Subsection and the Chapter output label "BAB".
 
 - **2026-12-09** — Added R43-R50 and AC18-AC21 (English implementation, Indonesian output; ADR 0002), renamed script and reference files in R1, R19-R22, R38, R42, AC8, and translated the whole PRD to English using the `GLOSSARY.md` terms. Output labels and Indonesian word entries are kept as quoted literals.
 - **2026-12-09** — R3: `@mermaid-js/mermaid-cli` was added as the third dependency, because Mermaid rendering happens in the renderer. The assumption about per-label list support in docx-js was removed: docx 9.16.2 is proven to support style-based TOC fields (`\t`) used by the spec.
