@@ -67,13 +67,13 @@ const runs = (toks, st = {}) => toks.flatMap((k) =>
       : k.type === 'codespan' ? [new TextRun({ ...st, text: decodeEntities(k.text), font: 'Consolas', size: 20, shading: GREY })]
         : k.type === 'br' ? [new TextRun({ break: 1 })]
           : k.tokens ? runs(k.tokens, st) : [new TextRun({ ...st, text: decodeEntities(k.text ?? k.raw) })]);
-const paragraphOf = (t) => new Paragraph({ children: runs(t.tokens) });
+const paragraphOf = (t) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs(t.tokens) });
 
 let listCounter = 0;
 function list(t, level = 0, instance = ++listCounter) {
   return t.items.flatMap((it) => it.tokens.flatMap((k) =>
     k.type === 'list' ? list(k, level + 1)
-      : k.tokens ? [new Paragraph({ children: runs(k.tokens),
+      : k.tokens ? [new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs(k.tokens),
         numbering: { reference: t.ordered ? 'numbered' : 'bullet', level: Math.min(level, 2), instance } })] : []));
 }
 

@@ -130,6 +130,16 @@ test('front pages: Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan, e
   }
 });
 
+test('body paragraphs and list items are justified; table cells, captions and code lines are not', () => {
+  const justified = (fixture, s) => { const q = paragraphs(xml(render(fixture).out)).find((r) => r.text.startsWith(s)); assert.ok(q, s); return q.p.includes('<w:jc w:val="both"/>'); };
+  assert.ok(justified('example.md', 'Aplikasi ini dibuat'));
+  for (const s of ['Teks tebal', 'butir satu', 'butir anak', 'butir cucu', 'nomor satu', 'nomor anak'])
+    assert.equal(justified('layout.md', s), true, s);
+  assert.equal(justified('layout.md', 'const a = 1;'), false);
+  for (const s of ['Node', 'Tabel 2.1 Tech Stack', 'Gambar 2.1 Arsitektur'])
+    assert.equal(justified('captions-lists.md', s), false, s);
+});
+
 test('sections: cover without footer, front pages upper-roman from I, body decimal from 1, header holds title and version', () => {
   const r = render('layout.md');
   const x = xml(r.out);

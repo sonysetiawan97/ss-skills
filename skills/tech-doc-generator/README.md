@@ -104,6 +104,8 @@ Tidak ada bab penutup. Penempatan isi: alur bisnis, aturan status, dan *cache* d
 | Subbab (tingkat 2) | Arial 13 pt tebal, hitam | Halaman baru mulai subbab kedua dalam bab |
 | Tingkat 3 | Arial 11 pt tebal, hitam | |
 
+Paragraf isi dan butir daftar (semua tingkat) rata kanan-kiri. Isi tabel, keterangan tabel dan gambar, blok kode, judul, dan sampul tidak.
+
 ### Tabel, gambar, dan kode
 
 - Tabel mengisi lebar penuh halaman. Baris judul kolom berlatar abu-abu (`D9D9D9`) dan tebal.
