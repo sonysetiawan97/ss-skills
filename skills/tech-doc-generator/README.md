@@ -51,13 +51,14 @@ Empat kelompok istilah:
 
 - Satu baris `table: <judul>` tepat di atas setiap tabel. Satu baris `figure: <judul>` tepat di bawah setiap gambar atau blok `mermaid`. Tabel Riwayat Perubahan tidak memakai keterangan.
 - Setiap subbab dibuka dengan paragraf pengantar, lalu tabel atau gambar, lalu paragraf penjelas.
-- Judul bab dan subbab memakai huruf kapital di awal tiap kata kecuali kata tugas. Judul tingkat tiga ke bawah hanya kapital pada kata pertama.
+- Judul tingkat tiga diberi nomor `N.N.N` sesuai subbab induknya, misalnya `### 3.2.1 Ingress` di bawah `## 3.2 API`. Hal yang tidak cukup penting untuk diberi nomor ditulis sebagai paragraf. `####` tidak dipakai.
+- Judul bab dan subbab memakai huruf kapital di awal tiap kata kecuali kata tugas. Judul tingkat tiga hanya kapital pada kata pertama.
 - Subbab yang tidak berlaku tetap ditulis, dengan bukti dari kode. Subbab tambahan hanya boleh di akhir bab dan dilaporkan.
 - Diagram ditulis sebagai blok `mermaid`; gambar PNG dibuat otomatis di `docs/tech-doc/img/`.
 
 ### Pemeriksaan otomatis
 
-`check-draft.mjs` harus lolos (kode keluar 0) sebelum Review Gate. Ia memeriksa padanan istilah, kata ganti orang pertama, kalimat lebih dari 25 kata, tabel atau gambar tanpa keterangan, subbab tanpa paragraf pengantar, dan kunci frontmatter lama. Blok kode, kode sebaris, frontmatter, dan tabel Riwayat Perubahan tidak diperiksa. Temuan hanya boleh dibiarkan dengan alasan tertulis.
+`check-draft.mjs` harus lolos (kode keluar 0) sebelum Review Gate. Ia memeriksa padanan istilah, kata ganti orang pertama, kalimat lebih dari 25 kata, tabel atau gambar tanpa keterangan, subbab tanpa paragraf pengantar, kunci frontmatter lama, judul tingkat tiga tanpa nomor `N.N.N` atau dengan nomor yang tidak sesuai subbab induknya (di luar Lampiran), serta judul tingkat empat ke bawah. Blok kode, kode sebaris, frontmatter, dan tabel Riwayat Perubahan tidak diperiksa. Temuan hanya boleh dibiarkan dengan alasan tertulis.
 
 ## Struktur dokumen
 
@@ -126,6 +127,8 @@ Daftar Isi (judul tingkat 1-3), Daftar Tabel, dan Daftar Gambar adalah bidang Wo
 | Draf | `docs/tech-doc/<slug>.md` | `dokumen-teknis-billing-api.md` |
 | Docx | `docs/tech-doc/YYYYMMDD-HHmm-<slug>.docx` | `20261209-1030-dokumen-teknis-billing-api.docx` |
 | Gambar | `docs/tech-doc/img/` | |
+
+Awalan nama docx adalah waktu render menurut jam lokal, dengan format 24 jam: `20261209-1141` = 9 Desember 2026 pukul 11.41.
 
 Slug berasal dari judul dokumen: huruf kecil, setiap rangkaian karakter selain huruf dan angka menjadi satu tanda hubung.
 

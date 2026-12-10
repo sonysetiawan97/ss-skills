@@ -70,6 +70,7 @@ Write `docs/tech-doc/<slug>.md` following the Backend Template (`references/back
 - **Flat frontmatter** (`key: value`): `title`, `app_name`, `description`, `author`, `organization`, `version`, `date`, `status`, `reviewed_by`. Set `version: 1.0`, `status: Draf`, and `reviewed_by` empty. `organization` is empty if none. Write `date` like "9 Desember 2026".
 - Start the body with `# Riwayat Perubahan`: a table with columns Versi, Tanggal, Perubahan, Disusun Oleh, one row (1.0). Do not write a cover or table of contents; the renderer builds them.
 - Write numbered titles as they are: `# Bab 2 Arsitektur Sistem`, `## 2.1 Diagram Arsitektur`, `# Lampiran`, `## A Istilah Penting`. No closing chapter.
+- A point inside a Section is a Subsection, numbered with the parent Section's number: `### 3.2.1 Ingress` under `## 3.2 API`. A point not important enough for a number is written as a paragraph, not as a heading. Never write `####` or deeper headings.
 - A `table: <title>` line directly above every table. A `figure: <title>` line directly below every figure or ```` ```mermaid ```` block.
 - Open every Section with an introductory paragraph before any table or figure. Order: introduction, table or figure, explanatory paragraph.
 - A Section that does not apply is still written, with evidence. Extra Sections only at the end of a Chapter; note them for the final report.

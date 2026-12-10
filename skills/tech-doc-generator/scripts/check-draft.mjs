@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 const MAX_WORDS = 25;
 // Indonesian draft content: the heading that opens the change-history chapter.
 const HISTORY_HEADING = /^Riwayat Perubahan\s*$/i;
+// Indonesian draft content: the Appendix chapter, whose level-3 headings are not numbered.
+const APPENDIX_HEADING = /^Lampiran\s*$/i;
 // shortcut: line-by-line scanner, not a full markdown parser; switch to `marked` if the draft shape gets more complex.
 const equivalentsFile = new URL('../references/term-equivalents.md', import.meta.url);
 
@@ -56,7 +58,7 @@ export function check(text) {
   const previousLine = (n) => { while (--n >= 0 && !lines[n].trim()); return n >= 0 ? lines[n] : ''; };
   const nextLine = (n) => { while (++n < lines.length && !lines[n].trim()); return lines[n] ?? ''; };
 
-  let inHistory = false, sectionLine = null, hasIntro = false, fence = null, paragraph = [];
+  let inHistory = false, sectionLine = null, hasIntro = false, inAppendix = false, section = null, fence = null, paragraph = [];
   const closeParagraph = () => {
     let sentence = [];
     for (const t of paragraph) {
@@ -94,7 +96,20 @@ export function check(text) {
     const heading = l.match(/^(#{1,6})\s+(.*)/);
     if (heading) {
       closeParagraph();
-      if (heading[1].length === 1) inHistory = HISTORY_HEADING.test(heading[2].trim());
+      const depth = heading[1].length, title = heading[2];
+      if (depth === 1) {
+        inHistory = HISTORY_HEADING.test(title.trim());
+        inAppendix = APPENDIX_HEADING.test(title.trim());
+        section = null;
+      }
+      if (depth === 2) section = title.split(/\s/)[0];
+      if (depth === 3 && !inAppendix) {
+        const number = title.match(/^((\d+\.\d+)\.\d+)\s/);
+        if (!number) report(n, 'level-3 heading without an N.N.N number: number it as a Subsection, or write it as a paragraph');
+        else if (number[2] !== section)
+          report(n, `Subsection number "${number[1]}" does not match its parent Section ${section ?? '(none)'}: use the parent Section number as the first two parts`);
+      }
+      if (depth >= 4) report(n, 'heading deeper than level 3: write it as a paragraph');
       if (heading[1].length <= 2) { sectionLine = heading[1].length === 2 ? n : null; hasIntro = false; }
     } else if (tableRe.test(l)) {
       closeParagraph();

@@ -33,3 +33,13 @@ test('old Indonesian frontmatter key: exit 1, finding names the English key', ()
   assert.equal(r.status, 1);
   assert.ok(parse(r.stdout).some(([line, text]) => line === 2 && /"judul".*"title"/.test(text)), r.stdout);
 });
+
+test('subsection draft: exit 1, three findings on the right lines', () => {
+  const r = check('subsection-draft.md');
+  assert.equal(r.status, 1);
+  const found = parse(r.stdout);
+  assert.deepEqual(found.map(([line]) => line), [7, 9, 11], r.stdout);
+  assert.match(found[0][1], /without an N\.N\.N number/);
+  assert.match(found[1][1], /"3\.3\.1" does not match.*3\.2/);
+  assert.match(found[2][1], /deeper than level 3/);
+});
