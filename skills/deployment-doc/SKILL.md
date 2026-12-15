@@ -96,6 +96,8 @@ If the Author asks for changes: edit the draft, go back to step 6, then show it 
 
 After approval: `node <skill>/scripts/render-docx.mjs docs/deployment-doc/<slug>.md docs/deployment-doc/YYYYMMDD-HHmm-<slug>.docx`. Take the timestamp from the local clock at render time (`date +%Y%m%d-%H%M`). Never overwrite or delete an old docx; every render adds one new timestamped docx. Note warnings on stderr about failed Mermaid diagrams for the final report; the render still succeeds.
 
+Then fill the page numbers of the Table of Contents, List of Tables, and List of Figures, which the renderer leaves empty. If the `wordcraft` MCP tools are available, run on the new docx: `open_document` (path inside `agent_folders`), `execute` `references.updateFields` with `{"all": true}`, then `save_document` to the same new path (a new docx, never an old one). Otherwise skip and tell the Author in the final report.
+
 ### 9. Final report
 
 Report:
@@ -106,4 +108,4 @@ Report:
 - diagrams that failed to render
 - `check-draft.mjs` findings left, with reasons
 
-Remind the Author that the Table of Contents, List of Tables, and List of Figures fill only after the fields are updated in Microsoft Word, and that the "Diperiksa Oleh" column is intentionally empty.
+State whether the page numbers were filled. If not, remind the Author that the Table of Contents, List of Tables, and List of Figures fill only after the fields are updated in Microsoft Word (Google Docs and other viewers show them empty), and that the "Diperiksa Oleh" column is intentionally empty.
