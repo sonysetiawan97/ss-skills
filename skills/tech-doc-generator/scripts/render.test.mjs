@@ -255,3 +255,13 @@ test('unknown doc_type: renderer fails with an error', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /doc_type/);
 });
+
+test('inline markdown in captions and headings becomes formatting, not literal marks', () => {
+  const r = render('inline-captions.md');
+  assert.equal(r.status, 0, r.stderr);
+  const t = text(xml(r.out));
+  assert.ok(!/[*`]/.test(t.replace(/\|/g, '')), 'no literal * or ` left');
+  assert.ok(t.includes('|Tabel 2.1 |') || t.includes('Tabel 2.1 '));
+  assert.match(t, /dlqscheduler/);
+  assert.match(t, /2\.1 Pengguna dan \|?fallback/);
+});

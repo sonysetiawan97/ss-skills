@@ -139,7 +139,7 @@ const markdownTable = (t) => {
 };
 // A small exact-height gap so the text after a table does not touch it.
 const gap = () => new Paragraph({ spacing: { before: 0, after: 0, line: 200, lineRule: 'exact' }, children: [] });
-const caption = (style, text) => new Paragraph({ style, keepNext: style === 'TableCaption', children: [new TextRun(text)] });
+const caption = (style, text) => new Paragraph({ style, keepNext: style === 'TableCaption', children: runs(marked.Lexer.lexInline(text)) });
 
 // Splits the history section (heading = LABEL.history) from the body; its table moves to the front pages.
 function splitHistory(tokens) {
@@ -166,7 +166,7 @@ function body(tokens) {
       first = false;
       // One paragraph for "BAB N" / title, so Daftar Isi keeps one entry per Chapter.
       const title = t.depth === 1 && m ? t.text.slice(m[0].length).trim() : '';
-      const children = title ? [new TextRun(`${LABEL.chapter.toUpperCase()} ${m[1]}`), new TextRun({ text: title, break: 1 })] : [new TextRun(t.text)];
+      const children = title ? [new TextRun(`${LABEL.chapter.toUpperCase()} ${m[1]}`), new TextRun({ break: 1 }), ...runs(marked.Lexer.lexInline(title))] : runs(t.tokens);
       out.push(new Paragraph({ heading: HEADING_LEVELS[t.depth - 1], pageBreakBefore: breakBefore,
         alignment: t.depth === 1 ? AlignmentType.CENTER : undefined, children }));
     } else if (t.type === 'paragraph' && t.text.startsWith(MARKER.table)) pendingTable = t.text.slice(MARKER.table.length);
