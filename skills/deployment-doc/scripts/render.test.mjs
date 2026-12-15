@@ -130,6 +130,12 @@ test('front pages: Daftar Isi, Daftar Tabel, Daftar Gambar, Riwayat Perubahan, e
   }
 });
 
+test('captions are centered; TOC styles right-align the page number with a dot leader', () => {
+  const x = file(render('captions-lists.md').out, 'word/styles.xml');
+  assert.match(x, /w:styleId="TableCaption"[\s\S]*?<w:jc w:val="center"\/>/);
+  assert.match(x, /w:styleId="TOC1"[\s\S]*?<w:tab w:val="right" w:pos="9026" w:leader="dot"\/>/);
+});
+
 test('body paragraphs and list items are justified; table cells, captions and code lines are not', () => {
   const justified = (fixture, s) => { const q = paragraphs(xml(render(fixture).out)).find((r) => r.text.startsWith(s)); assert.ok(q, s); return q.p.includes('<w:jc w:val="both"/>'); };
   assert.ok(justified('example.md', 'Aplikasi ini dibuat'));

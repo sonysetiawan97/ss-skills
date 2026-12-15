@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType,
   HeadingLevel, AlignmentType, TableOfContents, StyleLevel, Header, Footer, PageNumber,
-  NumberFormat, LevelFormat, ShadingType, ImageRun } from 'docx';
+  NumberFormat, LevelFormat, ShadingType, ImageRun, TabStopType, LeaderType } from 'docx';
 import { marked } from 'marked';
 import { DEEPEST_HEADING } from './doc-types.mjs';
 
@@ -197,7 +197,10 @@ const frontPages = (history) => {
   ];
 };
 
-const captionStyle = (id, name) => ({ id, name, basedOn: 'Normal', next: 'Normal', run: { italics: true }, paragraph: { spacing: { before: 120, after: 120 } } });
+const captionStyle = (id, name) => ({ id, name, basedOn: 'Normal', next: 'Normal', run: { italics: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 120, after: 120 } } });
+// Daftar Isi/Tabel/Gambar entries: page number at the right margin behind a dot leader.
+const tocStyle = (level) => ({ id: `TOC${level}`, name: `toc ${level}`, basedOn: 'Normal', next: 'Normal', run: {},
+  paragraph: { spacing: { after: 80 }, indent: { left: 240 * (level - 1) }, tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH, leader: LeaderType.DOT }] } });
 
 const [, , draftPath, outputPath] = process.argv;
 if (!draftPath || !outputPath) fail('usage: node render-docx.mjs <draft.md> <output.docx>');
@@ -224,7 +227,7 @@ const doc = new Document({
       heading3: { run: { font: 'Arial', size: 22, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
       heading4: { run: { font: 'Arial', size: 22, bold: true, italics: true, color: '000000' }, paragraph: { spacing: { before: 160, after: 120 }, keepNext: true } },
     },
-    paragraphStyles: [captionStyle('TableCaption', LABEL.tableCaptionStyle), captionStyle('FigureCaption', LABEL.figureCaptionStyle)],
+    paragraphStyles: [captionStyle('TableCaption', LABEL.tableCaptionStyle), captionStyle('FigureCaption', LABEL.figureCaptionStyle), ...[1, 2, 3, 4].map(tocStyle)],
   },
   numbering: { config: [
     { reference: 'bullet', levels: listLevels.map((l) => ({ ...l, format: LevelFormat.BULLET, text: '•' })) },
